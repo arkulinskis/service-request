@@ -17,6 +17,7 @@ Privacy: the board shows a pin moved 200-450 m from the real spot (pub_lat/pub_l
 The exact spot and the street address go only to the poster and the matched helper.
 """
 import datetime as dt
+from typing import Any
 import math
 import random
 
@@ -26,6 +27,11 @@ import anvil.tables as tables
 
 from . import common as C
 from . import Catalog, DemoData, Trust
+
+# The payments kit's server module Items.py shares its name with the client package Items/ (RepeatingPanel rows).
+# On the server it resolves to Items.py, but `anvil validate` reads `.Items` as the client package: hence the Any.
+from . import Items as _items_kit  # noqa: E402
+Items: Any = _items_kit
 
 MONTREAL = (45.5088, -73.5878)
 CLOSED = ("cancelled", "rejected", "expired", "removed")
@@ -129,6 +135,10 @@ def get_board(lat=None, lng=None):
     center = center_for(me, lat, lng)
     rows = app_tables.bounties.search(tables.order_by("created", ascending=False), status="open")
     items = [card(b, me, center) for b in rows[:300]]
+    boosted = Items.active_refs("boost")  # paid 7-day boosts (empty while the Stripe gate is off)
+    for i in items:
+        i["featured"] = str(i["id"]) in boosted
+    items.sort(key=lambda i: not i["featured"])
     return {"items": items, "center": {"lat": center[0], "lng": center[1]},
             "spot": ({"lat": me["spot_lat"], "lng": me["spot_lng"], "label": me["spot_label"] or ""}
                      if me is not None and me["spot_lat"] is not None else None),
@@ -157,6 +167,7 @@ def get_bounty(bounty_id):
         return C.ok(gone=True, title=b["title"], status=b["status"])
     t = Catalog.task(b["task"]) or Catalog.TASK_BY_KEY["other"]
     out = card(b, me, center_for(me))
+    out["featured"] = str(b.get_id()) in Items.active_refs("boost")
     out.update({"role": r, "details": b["details"] or "", "checklist": list(b["checklist"] or []), "photos": list(b["photos"] or []),
                 "task_name": t["name"], "tools": t["tools"], "posted_base": b["posted_base"] or b["base"],
                 "flags": list(b["flags"] or []) if r in ("poster", "admin") else [], "status": b["status"],

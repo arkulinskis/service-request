@@ -93,6 +93,7 @@ class Board(BoardTemplate):
             out.sort(key=lambda b: 1e9 if b.get("dist") is None else b["dist"])
         elif F["sort"] == "soon":
             out.sort(key=lambda b: b.get("when_date") or "9999")
+        out.sort(key=lambda b: not b.get("featured"))  # paid boosts first (none while the Stripe gate is off)
         return out
 
     def _draw(self):

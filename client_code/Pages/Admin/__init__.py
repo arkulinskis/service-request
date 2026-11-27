@@ -159,6 +159,11 @@ class Admin(AdminTemplate):
         self.demo_status.text = "Status: %s · %s" % (d["state"], counts)
         self.demo_load_button.text = "Reload demo data" if d["state"] == "loaded" else "Load demo data"
 
+    @handle("items_button", "click")
+    def items_button_click(self, **event_args):
+        from ...Dialogs.ItemSales import ItemSales
+        alert(ItemSales(), buttons=[], role="app-dialog", large=True)
+
     @handle("demo_load_button", "click")
     def demo_load_button_click(self, **event_args):
         if confirm("Demo people and content are added (any old demo rows are replaced).", title="Load the demo data?",

@@ -32,6 +32,7 @@ class BountyCard(BountyCardTemplate):
         d["fast"].hidden = not (rec.get("paid", 0) >= 3 and rec.get("paid_fast") == rec.get("paid"))
         d["demo"].hidden = not b.get("demo")
         d["mine"].hidden = not b.get("mine")
+        d["featured"].hidden = not b.get("featured")  # paid boost; never set while the Stripe gate is off
         sr.fill_tag(d["tag"], b["base"], b.get("bonus") or 0, b.get("bar") or 80)
         if b.get("cover"):
             d["ph"].src = sr.photo(b["cover"], True)

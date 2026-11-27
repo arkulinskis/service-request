@@ -4,7 +4,7 @@ import anvil.server
 from anvil.js import window
 
 from ._anvil_designer import BountyTemplate
-from ... import router, sr, state
+from ... import items, router, sr, state
 from ...Dialogs.Ask import Ask
 from ...Dialogs.ChangeDeal import ChangeDeal
 
@@ -154,7 +154,7 @@ class Bounty(BountyTemplate):
             node.hidden = True
         self.act_list.visible = False
         self.act_note.visible = False
-        for comp in (self.offer_form, self.withdraw_button, self.raise_button, self.received_button, self.pay_box,
+        for comp in (self.offer_form, self.withdraw_button, self.raise_button, self.feature_button, self.received_button, self.pay_box,
                      self.cancel_link, self.backout_link, self.dispute_link, self.track_box, self.deal_box, self.change_button):
             comp.visible = False
         self._link = ""
@@ -254,6 +254,7 @@ class Bounty(BountyTemplate):
                 self._p("Compare the offers below: track record, reviews and what they say. Only the one you pick sees your address."
                         if b.get("offers") else "Neighbours nearby can see it now. Sweeten the deal to get offers faster.", muted=True)
                 self.raise_button.visible = True
+                self._feature()
                 self._flyer()
                 self.cancel_link.visible = True
             elif s == "assigned":
@@ -634,6 +635,19 @@ class Bounty(BountyTemplate):
 
     def _decline(self, **event_args):
         self._act("Offer declined", "decline_offer", event_args["offer"]["id"])
+
+    def _feature(self):
+        """Paid 7-day boost (items kit): only the poster, only while the Stripe gate is on."""
+        if not items.gate_on():
+            return
+        featured = bool(self.b.get("featured"))
+        self.feature_button.text = "Featured on the board" if featured else "Feature it ($3, 7 days)"
+        self.feature_button.enabled = not featured
+        self.feature_button.visible = True
+
+    @handle("feature_button", "click")
+    def feature_button_click(self, **event_args):
+        items.offer("boost", self.id, back=router.href("bounty", self.id))
 
     @handle("raise_button", "click")
     def raise_button_click(self, **event_args):

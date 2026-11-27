@@ -127,6 +127,15 @@ theme/assets/   app.css (tokens + brand + pages + Anvil roles), sr-engine.js (ma
 tools/          check.py, assets.py, build_icons.py, make_icons.py, ui_test.py + ui/smoke.js, live/drive.mjs, testing/
 ```
 
+## Featured jobs ($3 boost)
+
+Posting and taking jobs stay free. A poster can pay $3 once to **feature a job for 7 days**: it is pinned to the top
+of the board with a "Featured" tag. "Feature it ($3, 7 days)" shows on the poster's own open job (bounty page).
+Shared payments kit (items): `server_code/Items.py`, `server_code/items_config.py` (the product), `client_code/items.py`,
+`Dialogs/ItemOffer`, `Dialogs/ItemSales` (Admin -> "Item sales"). `Bounties.get_board` sorts `Items.active_refs("boost")` first.
+**Off until the App Secret `stripe_secret_key` is set**: then the app looks exactly as before (no buy button, no tags).
+Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+
 ## Later: real payments
 
 `Work.mark_paid` / `Work.confirm_received` are the only places money changes state, and every amount owed is in the
