@@ -30,7 +30,7 @@ from . import Catalog, DemoData, Trust
 
 # The payments kit's server module Items.py shares its name with the client package Items/ (RepeatingPanel rows).
 # On the server it resolves to Items.py, but `anvil validate` reads `.Items` as the client package: hence the Any.
-from . import Items as _items_kit  # noqa: E402
+from . import ItemShop as _items_kit  # noqa: E402
 Items: Any = _items_kit
 
 MONTREAL = (45.5088, -73.5878)
