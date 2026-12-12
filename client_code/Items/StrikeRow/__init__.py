@@ -24,8 +24,9 @@ class StrikeRow(StrikeRowTemplate):
     def save_button_click(self, **event_args):
         try:
             strikes = int(float(self.strikes_box.text or 0))
-        except Exception:
-            strikes = 0
+        except (TypeError, ValueError):
+            state.toast("Strikes must be a whole number from 0 to 9.", "error")
+            return
         if state.call("admin_set_standing", self.item["id"], strikes, bool(self.paused_box.checked)):
             state.toast("Saved", "ok")
             if self.parent:

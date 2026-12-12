@@ -172,7 +172,8 @@ def _set_col(b, name, value):
     try:
         b[name] = value
         return True
-    except Exception:
+    except Exception as e:  # column not created yet, or a real write error: keep it traceable
+        print("_set_col %s failed: %r" % (name, e))
         return False
 
 
