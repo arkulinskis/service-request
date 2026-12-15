@@ -788,7 +788,7 @@ metadata:
 name: Service Request
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=830823d919"></script>
+    <script src="_/theme/legal-kit.js?v=d72a99b76d"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/servicerequest.json and run seo.py, not here) -->
     <link rel="canonical" href="https://service-request.anvil.app/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
