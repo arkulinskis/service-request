@@ -781,10 +781,9 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: 'Post a bounty and get help from a neighbour: leaves, snow, junk, moving and 40 other jobs from $20. Pay in
-    cash or Interac e-Transfer, with a quality bonus.'
-  logo_img: asset:icon-512.png
-  title: 'Service Request: post a bounty, get help from a neighbour'
+  description: "Post a bounty and get help from a neighbour: leaves, snow, junk, moving and 40 other jobs from $20. Pay in cash or Interac e-Transfer, with a quality bonus."
+  logo_img: "asset:icon-512.png"
+  title: "Service Request: post a bounty, get help from a neighbour"
 name: Service Request
 native_deps:
   head_html: |
