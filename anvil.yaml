@@ -788,9 +788,9 @@ metadata:
 name: Service Request
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=d72a99b76d"></script>
+    <script src="_/theme/legal-kit.js?v=5292d4353c"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/servicerequest.json and run seo.py, not here) -->
-    <link rel="canonical" href="https://service-request.anvil.app/">
+    <link rel="canonical" href="https://servicerequest.arkvital.com/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="keywords" content="odd jobs near me, neighbourhood help, snow shovelling help, leaf raking service, junk removal near me, TaskRabbit alternative, small jobs Montreal, e-Transfer jobs, local helpers">
     <meta name="author" content="Arkvital">
@@ -799,16 +799,16 @@ native_deps:
     <meta property="og:title" content="Service Request: post a bounty, get help from a neighbour">
     <meta property="og:description" content="Post a bounty and get help from a neighbour: leaves, snow, junk, moving and 40 other jobs from $20. Pay in cash or Interac e-Transfer, with a quality bonus.">
     <meta property="og:locale" content="en_CA">
-    <meta property="og:url" content="https://service-request.anvil.app/">
-    <meta property="og:image" content="https://service-request.anvil.app/_/theme/og-image.png">
+    <meta property="og:url" content="https://servicerequest.arkvital.com/">
+    <meta property="og:image" content="https://servicerequest.arkvital.com/_/theme/og-image.png">
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Service Request: Post a bounty, get help from a neighbour. Paid in cash or e-Transfer.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Service Request: post a bounty, get help from a neighbour">
     <meta name="twitter:description" content="Post a bounty and get help from a neighbour: leaves, snow, junk, moving and 40 other jobs from $20. Pay in cash or Interac e-Transfer, with a quality bonus.">
-    <meta name="twitter:image" content="https://service-request.anvil.app/_/theme/og-image.png">
-    <link rel="alternate" type="text/plain" title="Service Request for AI assistants" href="https://service-request.anvil.app/llms.txt">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://service-request.anvil.app/#app", "name": "Service Request", "url": "https://service-request.anvil.app/", "description": "Post a bounty and get help from a neighbour: leaves, snow, junk, moving and 40 other jobs from $20. Pay in cash or Interac e-Transfer, with a quality bonus.", "image": "https://service-request.anvil.app/_/theme/og-image.png", "serviceType": "Post a bounty, get help from a neighbour. Paid in cash or e-Transfer.", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://service-request.anvil.app/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "Neighbours who need small jobs done, and neighbours who want to earn"}}, {"@type": "WebSite", "@id": "https://service-request.anvil.app/#site", "url": "https://service-request.anvil.app/", "name": "Service Request", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
+    <meta name="twitter:image" content="https://servicerequest.arkvital.com/_/theme/og-image.png">
+    <link rel="alternate" type="text/plain" title="Service Request for AI assistants" href="https://servicerequest.arkvital.com/llms.txt">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://servicerequest.arkvital.com/#app", "name": "Service Request", "url": "https://servicerequest.arkvital.com/", "description": "Post a bounty and get help from a neighbour: leaves, snow, junk, moving and 40 other jobs from $20. Pay in cash or Interac e-Transfer, with a quality bonus.", "image": "https://servicerequest.arkvital.com/_/theme/og-image.png", "serviceType": "Post a bounty, get help from a neighbour. Paid in cash or e-Transfer.", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://servicerequest.arkvital.com/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "Neighbours who need small jobs done, and neighbours who want to earn"}}, {"@type": "WebSite", "@id": "https://servicerequest.arkvital.com/#site", "url": "https://servicerequest.arkvital.com/", "name": "Service Request", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
     <noscript><div class="seo-noscript">
     <h1>Service Request: post a bounty, get help from a neighbour</h1>
     <p>Post a bounty and get help from a neighbour: leaves, snow, junk, moving and 40 other jobs from $20. Pay in cash or Interac e-Transfer, with a quality bonus.</p>
@@ -817,7 +817,7 @@ native_deps:
     <p>Who it's for: Neighbours who need small jobs done, and neighbours who want to earn</p>
     <h2>What it does</h2><ul><li>40 kinds of neighbourly jobs, from $20</li><li>A bounty board with a map of price-tag pins</li><li>Offers from nearby helpers; the poster chooses</li><li>Photo proof and a weighted quality checklist</li><li>An optional quality bonus</li><li>Paid directly in cash or Interac e-Transfer</li></ul>
     <h2>Questions</h2><h3>Does money go through the app?</h3><p>No. The poster pays the helper directly in cash or by Interac e-Transfer.</p><h3>What is the quality bonus?</h3><p>An extra amount the poster offers, paid when the quality checklist score reaches the bar they set (for example $20 + $10 at 80%).</p><h3>Which jobs can I post?</h3><p>Forty kinds of jobs that need no degree, such as raking leaves, shovelling snow, hauling junk, moving furniture or walking a dog.</p>
-    <p><a href="https://service-request.anvil.app/about">About Service Request</a> &middot; <a href="https://service-request.anvil.app/llms.txt">Service Request for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. Service Request needs JavaScript in your browser.</p>
+    <p><a href="https://servicerequest.arkvital.com/about">About Service Request</a> &middot; <a href="https://servicerequest.arkvital.com/llms.txt">Service Request for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. Service Request needs JavaScript in your browser.</p>
     </div></noscript>
     <!-- seo:end -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

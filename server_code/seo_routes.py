@@ -58,7 +58,7 @@ SEO = {
    "Forty kinds of jobs that need no degree, such as raking leaves, shovelling snow, hauling junk, moving furniture or walking a dog."
   ]
  ],
- "site": "https://service-request.anvil.app",
+ "site": "https://servicerequest.arkvital.com",
  "updated": "2026-11-16",
  "icon": "icon-512.png",
  "colors": {
