@@ -40,7 +40,8 @@ class Snow(SnowTemplate):
             window.SRN.yard(node, sr.js(self._scene()))
 
     def _scene(self):
-        return {"cm": self.reading.get("cm") or 0, "clear": bool(self.reading.get("clear")), "play": False}
+        R = self.reading
+        return {"cm": R.get("cm") or R.get("asked") or 0, "clear": bool(R.get("clear")), "label": "" if R.get("cm") or not R.get("asked") else "CALLED"}
 
     def _head(self, title, text):
         self.dom_nodes["head_h"].textContent = title
@@ -279,6 +280,7 @@ class Snow(SnowTemplate):
         # ---- the storm
         if active:
             self.reading["clear"] = bool(v and v["status"] == "done") or (not v and bool(d["visits"]) and d["visits"][0]["status"] in ("confirmed", "paid", "settled"))
+            self.reading["asked"] = d["depth"] if v else 0   # a storm is on: the yard is white, its sign shows no number
             if v:
                 self._visit(d, v)
             elif r in ("poster", "helper"):

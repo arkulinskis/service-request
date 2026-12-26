@@ -79,10 +79,11 @@
     opt = opt || {};
     if (cur && cur.el !== el && cur.h) { cur.h.dispose(); cur = null; }
     var cm = opt.cm == null || opt.landing ? 14 : Math.min(40, opt.cm);
+    if (cur && cur.el === el) cur.label = opt.label;
     if (cur && cur.el === el && cur.set) { cur.set(cm, !!opt.clear); return; }
     el.classList.add('nd-stage', 'srn-yard');
     el.innerHTML = still(cm, opt.clear);
-    var me = cur = { el: el, job: 'snow', setJob: function (j) { me.job = j; say(j, false); }, go: function () { say(me.job, true); }, set: null };
+    var me = cur = { el: el, job: 'snow', label: opt.label, setJob: function (j) { me.job = j; say(j, false); }, go: function () { say(me.job, true); }, set: null };
     if (opt.landing) say('snow', false);
     if (!window.ND) return;
     me.h = window.ND.stage(el, { fov: 34, camera: [1.6, 6.3, 12.4], look: [0.1, 0.15, 0.5], build: function (c) { return yard(c, me, cm, !!opt.clear, !!opt.landing); } });
@@ -139,7 +140,7 @@
     function face(top, big, bg, fg, back) {
       var k = document.createElement('canvas'); k.width = 300; k.height = 190; var q = k.getContext('2d');
       q.fillStyle = bg; q.fillRect(0, 0, 300, 190); q.fillStyle = fg; q.textAlign = 'center'; q.font = '46px "Archivo Black", Arial Black, sans-serif'; q.fillText(top, 150, 60);
-      q.font = '88px "Archivo Black", Arial Black, sans-serif'; q.fillText(big, 150, 152);
+      q.font = (big.length > 5 ? 56 : 88) + 'px "Archivo Black", Arial Black, sans-serif'; q.fillText(big, 150, 152);
       var t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; texs.push(t);
       var m = new T.MeshBasicMaterial({ map: t }); mats.push(m); var ge = new T.PlaneGeometry(1.4, .86); geos.push(ge);
       var p = new T.Mesh(ge, m); p.position.z = back ? -.04 : .04; if (back) p.rotation.y = Math.PI; plate.add(p); return p;
@@ -148,7 +149,7 @@
     function setSign() {
       faces.forEach(function (f) { plate.remove(f); });
       if (landing) { var j = JOBS[me.job]; faces = [face(j.open, j.price, '#ffd400', '#111'), face('DONE', j.price, '#12704f', '#fff', true)]; }
-      else faces = [face('SNOW', Math.round(cm) + ' cm', '#ffd400', '#111'), face('CLEAR', '✓', '#12704f', '#fff', true)];
+      else faces = [face('SNOW', me.label || Math.round(cm) + ' cm', '#ffd400', '#111'), face('CLEAR', '✓', '#12704f', '#fff', true)];
     }
     // shovel (rake for leaves)
     var tool = new T.Group(); g.add(tool); box(.07, 1.7, .07, M.wood, 0, 1.05, -.34, tool, false).rotation.x = -.42; box(.34, .07, .07, M.dark, 0, 1.84, -.68, tool, false);

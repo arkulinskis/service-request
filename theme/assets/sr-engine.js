@@ -257,39 +257,4 @@
     a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/csv' }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
   };
-
-  /* ---------------------------------------------------------------- the landing page's hero map
-     A made-up Montréal block (the street grid tilts like the real one), a park, the river, and bounty pins from the real
-     task catalogue. Pins sit right of the card on desktop, across the top on phones. pinsJson: [{icon, cat, name, price}] */
-  function tag(base, bonus) {
-    return '<span class="sr-tag sm"><b>' + SR.money(base) + '</b>' + (bonus ? '<i>+' + SR.money(bonus) + ' at 80%</i>' : '<i>bounty</i>') + '</span>';
-  }
-  function tile(p) { return '<span class="sr-ti sm c-' + esc(p.cat) + '">' + UI.icon(p.icon) + '</span>'; }
-  SR.heroArt = function (el, pinsJson) {
-    var streets = '', i, tasks = JSON.parse(pinsJson || '[]');
-    for (i = -6; i < 22; i++) streets += '<path d="M' + (i * 110) + ' -200 L' + (i * 110 + 520) + ' 900"/>';
-    for (i = -4; i < 14; i++) streets += '<path d="M-300 ' + (i * 86) + ' L1600 ' + (i * 86 - 300) + '"/>';
-    var map = '<div class="lp-map" aria-hidden="true"><svg viewBox="0 0 1280 640" preserveAspectRatio="xMidYMid slice">' +
-      '<rect width="1280" height="640" fill="var(--land)"/>' +
-      '<path d="M1280 470 C1120 520 1010 560 900 640 L1280 640 Z" fill="var(--water)"/>' +
-      '<path d="M760 120 L930 60 L990 190 L820 250 Z" fill="var(--park)"/>' +
-      '<path d="M1080 300 L1180 262 L1214 350 L1112 388 Z" fill="var(--park)"/>' +
-      '<g stroke="var(--casing)" stroke-width="16" fill="none">' + streets + '</g>' +
-      '<g stroke="var(--street)" stroke-width="11" fill="none">' + streets + '</g>' +
-      '<path d="M560 -40 L1340 520" stroke="var(--casing)" stroke-width="26" fill="none"/><path d="M560 -40 L1340 520" stroke="var(--street)" stroke-width="20" fill="none"/>' +
-      '<g fill="var(--label)" font-family="inherit" font-size="13" font-weight="700" letter-spacing="2">' +
-        '<text x="820" y="168" transform="rotate(-20 820 168)">PARC</text>' +
-        '<text x="1010" y="600" transform="rotate(-14 1010 600)">FLEUVE</text>' +
-        '<text x="980" y="300" transform="rotate(35.6 980 300)">BOUL. SAINT-LAURENT</text></g>' +
-      '</svg></div>';
-    var spots = [[58, 30], [72, 22], [86, 36], [66, 58], [80, 66], [92, 54], [74, 86]];
-    var pins = tasks.slice(0, 7).map(function (t, n) {
-      return '<div class="lp-pin' + (n === 3 ? ' hot' : '') + '" style="left:' + spots[n][0] + '%;top:' + spots[n][1] + '%;animation-delay:' + (n * 0.12) + 's">' +
-        tile(t) + tag(t.price, n % 2 ? 10 : 0) + '</div>';
-    }).join('');
-    var pop = tasks[3] ? '<div class="lp-pop" style="left:66%;top:58%"><b>' + esc(tasks[3].name) + '</b>Rosemont · about 400 m away' +
-      '<div class="ui-row">' + tag(tasks[3].price, 10) + '<span class="muted">3 offers</span></div></div>' : '';
-    el.innerHTML = map + '<div class="lp-pins" aria-hidden="true"><span class="lp-you" style="left:76%;top:48%"></span>' + pins + pop + '</div>' +
-      '<span class="lp-legend" aria-hidden="true">Bounties near you, right now</span>';
-  };
 })();

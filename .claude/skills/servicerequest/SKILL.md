@@ -119,6 +119,20 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
   (rendered, desktop + phone, inside ui_test.py; add new pages to its PUBLIC/MEMBER). Deliberate exceptions:
   `design-ok: <rule>` comment on the line.
 
+## New Dawn parts (2026-12-26)
+
+- Server: `Snow.py`, `Shots.py`, `Weather.py`, `Family.py`, `Checks.py`, `Circle.py`, `Trips.py`, `Blocks.py`, `Prices.py`, `Desk.py`, `Safety.py`. New tables
+  are wrapped in `@C.feature("table")`: until the schema is accepted the page gets a sentence, not an error. Order of decorators:
+  callable, feature, in_transaction. Never catch `tables.TransactionConflict` inside a transaction. A wrapper that calls an
+  in_transaction function must not be one itself.
+- `C.require_user()` returns the parent while a family helper acts (`C.acting_for`); `C.actor()` is who really tapped. Never admin while acting.
+- Pages that depend on where somebody is are built top to bottom with `client_code/build.py` (`Stack`). Styles: `theme/assets/sr-nd.css`
+  (prefix `srn-`), drawing: `theme/assets/sr-nd.js` (`window.SRN`: yard, qr, pair, speak).
+- The street address: `get_season` and `get_bounty` decide it. Any change there needs `tools/testing/part_newdawn.py` (stranger, declined
+  helper, deputy, ended family helper, signed out, on raw answers).
+- `Safety.stops(text)` is the stop list; add an innocent sentence to `tools/testing/part_safety.py` with every new pattern.
+- UI tests in one page, payments off: `tools/ui/seed.js`, then `tools/ui/ideas.js` (clicks through the ten ideas and saves twice at once).
+
 ## Recipes
 
 - **New table or column:** `db_schema` in anvil.yaml (same shape as the existing tables, `client: none`), then add it

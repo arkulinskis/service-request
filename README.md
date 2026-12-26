@@ -14,8 +14,8 @@ checklist score reaches the bar the poster set (e.g. $20 + $10 at 80%). Built on
 ## What it does
 
 **For everyone (no account needed):**
-- **Landing** (`#landing`): the promise, how it works for posters and for helpers, the quality bonus explained, "built against
-  scams", all 40 tasks, FAQ.
+- **Landing** (`#landing`): a small snowed-in yard in 3D you can clear yourself, the snow season, the ways to post, the quality
+  bonus, what protects you, all 40 tasks, FAQ, videos.
 - **Bounty board** (`#board`, the home page): open bounties as TaskRabbit-style cards + a map of price-tag pins; search, category
   chips (incl. "In season"), sort (newest, highest, closest, soonest), distance, payment method, "quality bonus only".
   Sorted from your saved area, your location, or Montréal.
@@ -24,6 +24,23 @@ checklist score reaches the bar the poster set (e.g. $20 + $10 at 80%). Built on
 - **Neighbour pages** (`#neighbour/<id>`): first name + initial, area, record as helper and poster, badges, skills, reviews.
 - **Rules & safety** (`#rules`): paying, quality & bonus, six scams, what's not allowed, privacy, disputes & strikes, all 40
   tasks with suggested prices.
+
+**Snow season and nine more (2026-12-26):**
+- **Snow season** (`#snow`): one helper, one address, a depth and a price per visit. "It's snowing" starts a visit, the helper sends before and
+  after photos, the poster says "It's clear" once, and only that visit is owed. A deputy steps in at the same price. Forecast and measured
+  depth come from Environment and Climate Change Canada (open data licence, linked on the page) when somebody opens the page. Nothing
+  watches the sky by itself.
+- **The simple way** (`#simple`): six questions, one per screen, large. **Call desk** (`#desk`): fill in a job during a phone call, read it
+  back, save after a yes. A phone number shows only if an admin sets one.
+- **Family helper** (`#family`): the parent agrees, sees a log, sets a limit per job, ends it with one tap. No paying, chats or address change.
+- **References and checks** (`#checks`): what was checked, by whom, when, and what was not. No identity papers.
+- **Price guide** (`#prices`): ranges from finished jobs here once 5 jobs from 3 posters exist, otherwise our own suggestion, labelled.
+- **Before and after photos** on jobs and visits: location data removed, only the two people and a moderator, 60 days.
+- **Trusted circle** (`#circle`) and "Book again": your helpers are asked first for 2, 12 or 24 hours. A no leaves no mark.
+- **Street posters** (`#poster`, `#block/<code>`): one poster per block, its code opens posting there.
+- **One street, one trip** (`#trips`): offers on several near jobs at once; each poster answers alone.
+- **What we never post** (`#stops`): roofs, high ladders, wiring, gas, trees, asbestos are refused before posting, with the official registers.
+- **Price:** everything above is free. $5 once unlocks four more poster designs and the printable season book (`lifetime_config.py`).
 
 **For members:**
 - **Post a bounty** (`#post`, `#post/<task>`): 5 steps: task (40, searchable) → details, size, date, photos → map pin + private

@@ -26,6 +26,7 @@ around them with an offset instead of whole files.
 ## Notes
 
 <!-- NOTES: hand-written, kept when the map is regenerated -->
+- **New Dawn (2026-12-26)**: snow season and nine more ideas; see SKILL.md, "New Dawn parts". The line numbers below are from before it.
 - **Native Forms since 2026-11-07** (branch `forms`, folder `service-request-forms`). The old JavaScript-template source
   (`C:\Users\arkvi\Documents\CLAUDE\service-request`, `web/pages/*.html` + `tools/deploy.py`) must be retired when this is
   merged, or a deploy from there overwrites master with the old version.
@@ -36,7 +37,7 @@ around them with an offset instead of whole files.
 - **Engines stay JavaScript** in `theme/assets/sr-engine.js`: Leaflet maps (loaded lazily from unpkg; `Components/Map`
   mounts on show, destroys on hide), Nominatim search / reverse lookup (only on a tap), "use my location", photo shrinking
   + upload (`Components/Uploader`: the engine calls a Python callback that does `upload_photo` and returns JSON text),
-  confetti, CSV download and the landing page's drawn neighbourhood map. Engine replies to Python are JSON text (`sr.plain`).
+  confetti, CSV download (the landing page's yard is in `sr-nd.js`). Engine replies to Python are JSON text (`sr.plain`).
 - **The bounty page** (`Pages/Bounty`) holds every role x status variant: `_action(r, s)` hides all side-panel pieces and
   shows the ones for this stage (same texts and order as the old `action()`), `_main()` toggles the sections, `_pay_panel()`
   is the poster's payment box. Actions go through `_act()` (state.call -> toast -> reload). Dialogs: `Dialogs/Ask` (cancel,
