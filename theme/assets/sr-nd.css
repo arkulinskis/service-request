@@ -142,7 +142,7 @@ html.ui-dark .srn-yard { --srn-snow: #c9d4e6; --srn-wall: #4d4637; --srn-line: #
   .srn-page > :not(.srn-print), .ui-header, .ui-footer, .ui-tabbar { display: none !important; } .srn-page { max-width: none !important; padding: 0 !important; margin: 0 !important; } .srn-print { margin: 0; }
   .srn-sheet { min-height: 9.8in; break-inside: avoid; } .srn-booksheet { min-height: 0; border: 0; padding: 0; break-inside: auto; } .srn-sheet h2 { font-size: 64pt; } .srn-d-big .srn-sheet h2 { font-size: 84pt; } .srn-booksheet h2 { font-size: 26pt !important; } .srn-sheet .srn-qr { width: 2.4in; height: 2.4in; }
 }
-.srn-band .lp-faq { width: 100%; }
+.srn-band .lp-faq { justify-content: stretch; }
 .jb-page .jb-sum { margin-top: 18px; }
 .ps-page .ps-cats { margin-top: 14px; }
-.bd-search input { margin: 0 !important; } .bd-search { align-items: stretch; } .bd-search button { height: 100%; margin: 0; }
+.bd-search > * > .anvil-button, .bd-search > .anvil-button { margin: 0; } .bd-search .anvil-button > button { height: 100%; margin: 0; }

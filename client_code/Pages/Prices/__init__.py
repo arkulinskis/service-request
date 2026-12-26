@@ -2,7 +2,7 @@ from anvil import *
 import anvil.server
 
 from ._anvil_designer import PricesTemplate
-from ... import build, router, sr
+from ... import build, router, sr, state
 
 
 class Prices(PricesTemplate):
@@ -26,6 +26,7 @@ class Prices(PricesTemplate):
         box.set_event_handler("change", lambda **ev: self._choose(box.selected_value))
         s.add(Label(text="Which job?", role=["srn-label"]))
         s.add(box)
+        state.set_control_attr(box, "aria-label", "Which job?")
         box_attr = {"small": "Under an hour", "medium": "1 to 3 hours", "large": "Half a day or more"}
         rows = []
         for z in i["sizes"]:
