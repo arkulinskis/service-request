@@ -14,6 +14,7 @@
           <!-- 1. the task -->
           <div anvil:name="step_task">
             <div class="ps-head"><h1>What do you need done?</h1><p>Pick the closest task. Each comes with a suggested price and a quality checklist you can edit.</p></div>
+            <p class="bd-more"><a href="#simple"><i class="ic ic-chat"></i>One question per screen: the simple way</a><a href="#snow/new"><i class="ic ic-snow"></i>Snow all winter</a></p>
             <anvil-component type="TextBox" name="q_box" prop:type="search" prop:placeholder="Search tasks: leaves, couch, dog, Tempo…" prop:role='["ps-q"]'></anvil-component>
             <div class="ps-cats" role="group" aria-label="Categories" tabindex="0">
               <anvil-component type="RepeatingPanel" name="cats_panel" prop:item_template="Service_Request.Items.Chip" prop:role='["contents"]'></anvil-component>
@@ -71,6 +72,7 @@
                   <anvil-component type="TextBox" name="base_box" prop:type="number"></anvil-component>
                   <anvil-component type="Button" name="plus_button" prop:text="+" prop:role='["btn"]' prop:tooltip="Plus 5 dollars"></anvil-component>
                 </div>
+                <p class="small muted ps-sub" anvil:dom-node="guide_line"></p>
                 <div class="ps-pills"><anvil-component type="RepeatingPanel" name="presets_panel" prop:item_template="Service_Request.Items.Chip" prop:role='["contents"]'></anvil-component></div>
               </div>
               <div class="ui-card flat">
@@ -108,6 +110,7 @@
                 <dt>Bounty</dt><dd anvil:dom-node="sum_bounty"></dd><dt>Payment</dt><dd anvil:dom-node="sum_pay"></dd>
                 <dt>Checklist</dt><dd anvil:dom-node="sum_checklist"></dd><dt>Photos</dt><dd anvil:dom-node="sum_photos"></dd>
               </dl></div>
+              <anvil-component type="LinearPanel" name="first_panel" prop:role='["srn-stack"]'></anvil-component>
               <div class="ui-card flat ps-rules"><b>Before you post</b>
                 <label class="ui-check"><input type="checkbox" anvil:dom-node="rule0"> It's a neighbourly job: no licence needed, no roof, nothing hazardous.</label>
                 <label class="ui-check"><input type="checkbox" anvil:dom-node="rule1"> I'll pay within 3 days of validating, in cash or by e-Transfer, exactly what the score says.</label>
@@ -116,6 +119,7 @@
               <anvil-component type="Label" name="error_label" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
             </div>
           </div>
+          <anvil-component type="LinearPanel" name="stops_panel" prop:role='["srn-stack", "srn-stops"]'></anvil-component>
           <div class="ps-nav">
             <anvil-component type="Button" name="prev_button" prop:text="Back" prop:role='["btn", "ic-back"]'></anvil-component>
             <span class="ui-spacer"></span>

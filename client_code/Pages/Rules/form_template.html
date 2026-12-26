@@ -41,6 +41,7 @@
       <div class="rl-grid rl-gap">
         <section class="ui-card rl-sec" id="rl-allowed"><h2><i class="ic ic-check"></i>What's allowed</h2>
           <p anvil:dom-node="allowed_p">Neighbourly jobs that need no degree and no licence.</p>
+          <p class="bd-more"><a href="#stops"><i class="ic ic-shield"></i>What we never post, and who to call instead</a><a href="#prices"><i class="ic ic-tag"></i>Price guide</a></p>
           <h3 class="rl-h3">Never allowed</h3>
           <anvil-component type="RepeatingPanel" name="not_allowed_panel" prop:item_template="Service_Request.Items.Line" prop:role='["rl-not"]'></anvil-component>
           <p class="small muted rl-tight">A scanner reads every new bounty. Anything that looks risky waits for a moderator before it reaches the board.</p></section>
@@ -52,6 +53,8 @@
         <section class="ui-card rl-sec" id="rl-privacy"><h2><i class="ic ic-eyeoff"></i>Privacy</h2><ul class="rl-no rl-yes">
           <li><i class="ic ic-check"></i><span>The board shows an area name and a circle about 500 m wide, never your address.</span></li>
           <li><i class="ic ic-check"></i><span>Your street address goes only to the helper you pick, once you pick them.</span></li>
+          <li><i class="ic ic-check"></i><span>Before and after photos lose their location data in your browser. Only the two of you see them, and a moderator if one is asked. They end after 60 days.</span></li>
+          <li><i class="ic ic-check"></i><span>A family helper never sees your chats or your e-Transfer email, and can't change your address without your yes. You can end it at any time.</span></li>
           <li><i class="ic ic-check"></i><span>Profiles show a first name and an initial. Emails are never shown to anyone.</span></li>
           <li><i class="ic ic-check"></i><span>Phone numbers, emails and links in bounties and offers are hidden automatically.</span></li></ul></section>
         <section class="ui-card rl-sec" id="rl-disputes"><h2><i class="ic ic-shield"></i>Disputes &amp; strikes</h2><ul class="rl-no rl-yes">

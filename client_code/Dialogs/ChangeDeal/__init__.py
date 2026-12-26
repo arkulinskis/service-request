@@ -17,7 +17,7 @@ class ChangeDeal(ChangeDealTemplate):
         state.heading(self.title_label, 2)
         self.text_label.text = ("Job bigger (or smaller) than it looked? Agree it here, not in cash on the doorstep. "
                                 "%s sees your proposal and accepts or declines it." % (other or "The other side"))
-        self.base_box.text = base
+        self.base_box.text = str(base)
         self.dom_nodes["base_cap"].innerHTML = "New bounty ($) <em>(now %s)</em>" % sr.esc(sr.money(base))
         state.set_control_attr(self.base_box, "min", max(20, bonus or 0))
         state.set_control_attr(self.base_box, "max", 500)

@@ -1,113 +1,115 @@
 <anvil-form layout="Service_Request.Layouts.Shell">
   <anvil-block slot="content">
     <div class="lp-page">
-      <section class="lp-hero">
-        <div class="lp-art" anvil:dom-node="art"></div>
-        <div class="ui-wrap">
-          <div class="lp-card">
-            <h1>Post a bounty. <em>A neighbour</em> gets it done.</h1>
-            <p class="lp-lead">Need the leaves raked, the driveway shovelled or an old couch gone? Put a price on it (from $20) and people nearby send offers. Pay cash or by Interac e-Transfer once the work checks out, with a bonus for great work.</p>
-            <div class="lp-cta" anvil:name="guest_cta">
-              <a class="ui-btn primary lg" href="#auth/signup"><i class="ic ic-plus"></i>Post a bounty, free</a>
-              <a class="ui-btn lg" href="#board"><i class="ic ic-search"></i>Browse bounties</a>
+      <section class="srn-hero">
+        <div class="srn-hero-in">
+          <div class="srn-hero-t">
+            <h1>Small jobs, done by a neighbour.</h1>
+            <p>Snow on the steps, leaves, an old couch. Name your price, from $20, and pick who comes. You pay them directly, once it's done.</p>
+            <div class="srn-hero-a" anvil:name="guest_cta">
+              <a class="ui-btn primary lg" href="#simple" data-srn-post>Post a job, free</a>
+              <a href="#board">See the jobs near you</a>
             </div>
-            <div class="lp-cta" anvil:name="member_cta">
-              <a class="ui-btn primary lg" href="#board">Open the board <i class="ic ic-arrow"></i></a>
-              <a class="ui-btn lg" href="#post"><i class="ic ic-plus"></i>Post a bounty</a>
+            <div class="srn-hero-a" anvil:name="member_cta">
+              <a class="ui-btn primary lg" href="#simple" data-srn-post>Post a job</a>
+              <a href="#board">Open the board</a>
             </div>
-            <div class="lp-proof">
-              <span><i class="ic ic-check"></i>From $20</span><span><i class="ic ic-check"></i>No fees, no middleman</span>
-              <span><i class="ic ic-check"></i>Photo proof + quality score</span><span><i class="ic ic-check"></i>Built against scams</span>
+          </div>
+          <div class="srn-hero-y">
+            <div anvil:dom-node="yard" role="img" aria-label="A small front yard under snow, with a price sign. The buttons below do the job."></div>
+            <div class="srn-ctl">
+              <p class="srn-said" data-srn-say aria-live="polite"></p>
+              <button type="button" class="srn-go" data-srn-go anvil:on-dom:click="self.go_click"><span>Clear the steps</span></button>
+              <button type="button" data-srn-job="snow" aria-pressed="true" anvil:on-dom:click="self.job_click">Snow</button>
+              <button type="button" data-srn-job="leaves" aria-pressed="false" anvil:on-dom:click="self.job_click">Leaves</button>
+              <button type="button" data-srn-job="dog" aria-pressed="false" anvil:on-dom:click="self.job_click">Dog</button>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="lp-section" id="how">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Two sides, one board</h2><p>Post what you need, or earn by helping out around the block.</p></div>
-          <div class="lp-sides">
-            <div class="ui-card lp-side"><h3><i class="ic ic-tag"></i>If you need a hand</h3><ol>
-              <li><span><b>Post a bounty</b><span>Pick from 40 jobs, add photos, set a price from $20 and an optional quality bonus.</span></span></li>
-              <li><span><b>Pick a helper</b><span>Compare offers, ratings and how often they win the bonus. Only they get your address.</span></span></li>
-              <li><span><b>Check the proof</b><span>They send photos. You tick the checklist: that's the quality score.</span></span></li>
-              <li><span><b>Pay directly</b><span>Cash or e-Transfer, the exact amount. Their e-Transfer email appears only now.</span></span></li></ol></div>
-            <div class="ui-card lp-side helper"><h3><i class="ic ic-hand"></i>If you want to earn</h3><ol>
-              <li><span><b>Browse the board</b><span>Bounties on a map near you, by distance, price or date. Filter for bonus jobs.</span></span></li>
-              <li><span><b>Send an offer</b><span>Say when you can come. Bigger job than described? Counter-offer.</span></span></li>
-              <li><span><b>Do it well, snap it</b><span>Tick your checklist and send photos. No answer in 48 h? Your checklist counts.</span></span></li>
-              <li><span><b>Get paid, get rated</b><span>Cash or e-Transfer. Build a record, earn badges like Snow warrior and Leaf legend.</span></span></li></ol></div>
+      <section class="srn-band srn-season">
+        <div class="ui-wrap srn-two">
+          <div><h2>One neighbour, all winter. Never paid in advance.</h2>
+            <p class="lead">Snow season keeps the same helper for the same steps, from the depth you choose.</p>
+            <a class="ui-btn primary lg" href="#snow">See snow season</a></div>
+          <ol class="srn-steps">
+            <li><b>Agree once.</b> How many centimetres, and how much per visit.</li>
+            <li><b>It snows.</b> One of you taps "It's snowing". That's the call.</li>
+            <li><b>See the photo, say yes.</b> You owe that one visit and nothing more.</li>
+            <li><b>They can't come?</b> Their deputy steps in, at the same price.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="srn-band">
+        <div class="ui-wrap srn-two">
+          <div><h2>Use it your way</h2><p class="lead">Big text and one question at a time, or every detail on one form.</p></div>
+          <div class="srn-ways">
+            <a href="#simple"><b>The simple way</b><span>Four questions, one per screen</span><i class="ic ic-arrow"></i></a>
+            <a href="#post"><b>The full form</b><span>40 kinds of jobs, photos, a checklist and a quality bonus</span><i class="ic ic-arrow"></i></a>
+            <a href="#family"><b>For a parent</b><span>Your parent says yes, then you can post for them. They see everything and can stop it.</span><i class="ic ic-arrow"></i></a>
+            <a href="#desk"><b>For somebody on the phone</b><span>You fill it in while they talk, then read it back</span><i class="ic ic-arrow"></i></a>
+            <a href="#trips"><b>To earn</b><span>Offer on several small jobs on one street, in one trip</span><i class="ic ic-arrow"></i></a>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="ui-card lp-bonus">
-            <div>
-              <h2>The quality bonus: great work pays more. Fairly.</h2>
-              <p class="muted">Every bounty has a checklist anyone can check. The share of ticked items is the score. Set a bonus and a bar, and great helpers go for it.</p>
-              <div class="lp-math">$20 bounty + <mark>$10 at 80%</mark></div>
-              <p class="small muted lp-tight">Unticking an item needs a written reason. Every poster's profile shows how often they pay the bonus.</p>
-            </div>
-            <div>
-              <ul class="lp-check">
-                <li class="y"><i aria-hidden="true"><span class="ic ic-check"></span></i>Lawn raked clear of leaves</li>
-                <li class="y"><i aria-hidden="true"><span class="ic ic-check"></span></i>Garden beds cleared</li>
-                <li class="y"><i aria-hidden="true"><span class="ic ic-check"></span></i>Leaves bagged in paper yard bags</li>
-                <li class="y"><i aria-hidden="true"><span class="ic ic-check"></span></i>Bags placed at the curb</li>
-                <li class="n"><i aria-hidden="true"><span class="ic ic-x"></span></i>Walkway and steps swept</li>
-              </ul>
-              <p class="lp-result">4 of 5 = 80% → the helper gets <span class="lp-total">$30</span></p>
-            </div>
+      <section class="srn-band alt">
+        <div class="ui-wrap srn-two">
+          <div>
+            <h2>Good work can earn more</h2>
+            <p class="lead">Every job has a short checklist. Add a bonus if you like: it's paid only when enough of the list is done.</p>
+            <div class="lp-math">$20 + <mark>$10 at 80%</mark></div>
+          </div>
+          <div>
+            <ul class="lp-check">
+              <li class="y"><i aria-hidden="true"><span class="ic ic-check"></span></i>Lawn raked clear of leaves</li>
+              <li class="y"><i aria-hidden="true"><span class="ic ic-check"></span></i>Garden beds cleared</li>
+              <li class="y"><i aria-hidden="true"><span class="ic ic-check"></span></i>Leaves bagged in paper yard bags</li>
+              <li class="y"><i aria-hidden="true"><span class="ic ic-check"></span></i>Bags placed at the curb</li>
+              <li class="n"><i aria-hidden="true"><span class="ic ic-x"></span></i>Walkway and steps swept</li>
+            </ul>
+            <p class="lp-result">4 of 5 is 80%, so the helper gets <span class="lp-total">$30</span></p>
           </div>
         </div>
       </section>
 
-      <section class="lp-shield">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Built against scams and no-pays</h2><p>Cash jobs attract tricksters. Here's what stops them.</p></div>
-          <div class="lp-feats">
-            <div class="ui-card lp-feat"><i class="ic ic-flag"></i><h3>A scanner reads every bounty</h3><p>Gift cards, crypto, cheques, "send the rest back", packages for strangers, roofs, wiring: flagged for a moderator before reaching the board.</p></div>
-            <div class="ui-card lp-feat"><i class="ic ic-eyeoff"></i><h3>Contact details hidden</h3><p>Phone numbers, emails and links are blanked out until you're matched, so scammers can't pull you off the app.</p></div>
-            <div class="ui-card lp-feat"><i class="ic ic-bolt"></i><h3>Pay within 3 days</h3><p>Once a job is validated, the poster can't post or hire again until they pay. Their pay record is public.</p></div>
-            <div class="ui-card lp-feat"><i class="ic ic-ruler"></i><h3>Checklists, not vibes</h3><p>The score is what's ticked, with reasons for anything missed. No answer in 48 h? The helper's checklist counts.</p></div>
-            <div class="ui-card lp-feat"><i class="ic ic-shield"></i><h3>Strikes and disputes</h3><p>Moderators settle disputes. Upheld reports are strikes; three pause the account. Three reports pull a bounty off the board.</p></div>
-            <div class="ui-card lp-feat"><i class="ic ic-star"></i><h3>Reputation you can't fake</h3><p>Records come from finished jobs only. Reviews are blind until both sides write them, and each neighbour counts once.</p></div>
-          </div>
-          <p class="lp-shield-cta"><a class="ui-btn primary" href="#rules"><i class="ic ic-shield"></i>Read the rules &amp; safety guide</a></p>
+      <section class="srn-band">
+        <div class="ui-wrap srn-two">
+          <div><h2>What protects you</h2><p class="lead">No badge here ever says a person is safe. These are the things that are really checked.</p>
+            <a class="ui-btn" href="#rules">Rules and safety</a></div>
+          <ul class="srn-facts-l">
+            <li><b>Your address stays private</b>The board shows an area. Only the helper you pick gets the street address.</li>
+            <li><b>Photo first, money after</b>Nobody is paid before the work is shown. Once you say yes, you have 3 days to pay.</li>
+            <li><b>Dangerous work is refused</b>Roofs, wiring, gas, tall ladders: the app says who to call instead.</li>
+            <li><b>Phone numbers are hidden</b>Scammers can't pull you off the app before you've picked someone.</li>
+            <li><b>A person settles disputes</b>A moderator reads both sides. Three strikes pause an account.</li>
+          </ul>
         </div>
       </section>
 
-      <section class="lp-section">
+      <section class="srn-band alt">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>40 jobs that need no degree</h2><p>Each with a suggested price and a ready-made checklist. Tap one to post it.</p></div>
+          <h2>40 jobs that need no degree</h2><p class="lead">Each has a suggested price. Tap one to post it.</p>
           <div class="lp-wall">
             <anvil-component type="RepeatingPanel" name="wall_panel" prop:item_template="Service_Request.Items.WallLink" prop:role='["contents"]'></anvil-component>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
+      <section class="srn-band">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>Questions</h2></div>
+          <h2>Questions</h2>
           <div class="lp-faq">
-            <details><summary>How much does it cost?</summary><p>Nothing. No fees for posting, no cut of the bounty. You pay your helper directly, in cash or by Interac e-Transfer.</p></details>
+            <details><summary>Does the app know when it snows?</summary><p>No, it doesn't watch the sky. When you open your season it shows the forecast and the nearest measured depth from Environment and Climate Change Canada. You or your helper tap "It's snowing", and that starts the visit.</p></details>
+            <details><summary>How much does it cost?</summary><p>Nothing. No fees for posting, no cut of the price. You pay your helper directly, in cash or by Interac e-Transfer. Only printing extras, like more poster designs, have a price: once, never monthly.</p></details>
             <details><summary>Why not pay in the app?</summary><p>Moving other people's money is regulated in Canada. Until a licensed payment partner is plugged in, you pay each other directly and the app keeps the record: amounts, references, dates.</p></details>
             <details><summary>How is the quality bonus decided?</summary><p>With a checklist you write when you post (we suggest one for every task). You tick what was done; the share of ticked items is the score. If you offered "$10 at 80%", 4 of 5 items unlocks it. Unticking needs a reason the helper can read.</p></details>
             <details><summary>What if they don't pay?</summary><p>Once a job is validated, the poster has 3 days to pay. Until they do, they can't post or hire. Helpers can open a dispute; a moderator decides, and a lost dispute is a strike. Three strikes pause the account. Every poster's profile shows how fast they pay.</p></details>
             <details><summary>Who sees my address?</summary><p>Only the helper you pick, once you pick them. The board shows a neighbourhood name and a circle about 500 m wide.</p></details>
             <details><summary>Can teenagers help?</summary><p>Yes, from 16. Shovelling and raking are classic first jobs. We ask anyone under 18 to get a parent's OK and to stick to outdoor jobs.</p></details>
-            <details><summary>What jobs aren't allowed?</summary><p>Anything that needs a licence (electrical, plumbing, gas, roofing, tree felling), childcare and rides, hazardous waste, buying things with the helper's money, gift cards and packages for strangers. A scanner sends anything risky to a moderator first.</p></details>
-          </div>
-        </div>
-      </section>
-
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-band">
-            <div><h2>Got a job that needs doing?</h2><p>Post it in two minutes. The neighbours are ready.</p></div>
-            <a class="ui-btn lg" href="#auth/signup" anvil:name="band_link"><i class="ic ic-plus"></i><span anvil:dom-node="band_text">Join free</span></a>
+            <details><summary>What jobs aren't allowed?</summary><p>Anything that needs a licence (electrical, plumbing, gas, roofing, tree felling), childcare and rides, hazardous waste, buying things with the helper's money, gift cards and packages for strangers. The app says so before you post, and links to the official licence registers. <a href="#stops">See the whole list</a>.</p></details>
           </div>
         </div>
       </section>

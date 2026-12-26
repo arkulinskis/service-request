@@ -12,10 +12,10 @@
         </div>
         <div class="ui-row">
           <anvil-component type="Button" name="area_button" prop:text="Change area" prop:role='["btn", "ic-pin"]'></anvil-component>
-          <a class="ui-btn" href="#flyer" title="A printable flyer for your street"><i class="ic ic-print"></i>Flyer</a>
           <a class="ui-btn primary" href="#post"><i class="ic ic-plus"></i>Post a bounty</a>
         </div>
       </section>
+      <p class="bd-more"><a href="#simple"><i class="ic ic-chat"></i>Post the simple way</a><a href="#snow"><i class="ic ic-snow"></i>Snow all winter</a><a href="#trips"><i class="ic ic-route"></i>Several jobs, one trip</a><a href="#poster"><i class="ic ic-print"></i>Street poster</a></p>
       <div class="bd-search" role="search">
         <anvil-component type="TextBox" name="search_box" prop:type="search" prop:placeholder="Search: leaves, snow, moving, Verdun…"></anvil-component>
         <anvil-component type="Button" name="search_button" prop:text="Search" prop:role='["btn", "btn-dark", "ic-search"]'></anvil-component>
@@ -23,17 +23,16 @@
       <div class="bd-chips" role="group" aria-label="Categories" tabindex="0">
         <anvil-component type="RepeatingPanel" name="chips_panel" prop:item_template="Service_Request.Items.Chip" prop:role='["contents"]'></anvil-component>
       </div>
-      <div class="bd-filters">
+      <details class="bd-more-f"><summary><i class="ic ic-filter"></i> Sort and filter</summary><div class="bd-filters">
         <anvil-component type="DropDown" name="sort_box"></anvil-component>
         <anvil-component type="DropDown" name="dist_box"></anvil-component>
         <anvil-component type="DropDown" name="pay_box"></anvil-component>
         <anvil-component type="CheckBox" name="bonus_box" prop:text="Quality bonus only" prop:role='["bd-check"]'></anvil-component>
-        <span class="ui-spacer"></span>
+      </div></details>
         <div class="ui-seg bd-view" role="group" aria-label="Show">
           <button type="button" class="on" anvil:name="show_list" anvil:on-dom:click="self.show_list_click">List</button>
           <button type="button" anvil:name="show_map" anvil:on-dom:click="self.show_map_click">Map</button>
         </div>
-      </div>
       <div class="bd-split" data-show="list" anvil:dom-node="split">
         <div class="bd-list">
           <p class="bd-count" anvil:dom-node="count"></p>

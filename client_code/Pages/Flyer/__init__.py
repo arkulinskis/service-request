@@ -38,8 +38,7 @@ class Flyer(FlyerTemplate):
         n["back"].setAttribute("href", router.href("bounty", self.id))
         n["back_text"].textContent = "Back to the bounty"
         t = sr.task(b["task"])
-        n["kicker"].textContent = "Help wanted nearby"
-        n["title"].textContent = b["title"]
+        n["title"].textContent = "Help wanted: " + b["title"]
         sr.fill_ti(n["ti"], b["task"])
         n["task"].textContent = t["name"]
         facts = [("pin", "Around " + (b.get("area") or "the neighbourhood")), ("calendar", sr.when(b)),
@@ -57,7 +56,6 @@ class Flyer(FlyerTemplate):
         n = self.dom_nodes
         router.set_title("Street flyer")
         n["other_link"].parentElement.hidden = True
-        n["kicker"].textContent = "Neighbours helping neighbours"
         n["title"].textContent = "Need a hand? Want to earn?"
         sr.fill_ti(n["ti"], "leaves")
         n["task"].textContent = "Leaves, snow, junk, moving and 40 other small jobs"
@@ -86,10 +84,10 @@ class Flyer(FlyerTemplate):
             return self._draw_qr()
         doc = window.document
         script = doc.createElement("script")
-        script.src = QR_SRC
-        script.onload = lambda e: self._draw_qr()
-        script.onerror = lambda e: self._qr_failed()
-        doc.head.appendChild(script)
+        script.setAttribute("src", QR_SRC)
+        script.addEventListener("load", lambda e: self._draw_qr())
+        script.addEventListener("error", lambda e: self._qr_failed())
+        getattr(doc.head, "appendChild")(script)
 
     def _draw_qr(self):
         try:

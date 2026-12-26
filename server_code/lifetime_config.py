@@ -10,11 +10,14 @@ Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; ed
 """
 APP_NAME = "Service Request"
 FREE = [
-    "Every paid feature, for good",
+    "Posting, offers, chat, checks, disputes and payment steps",
+    "Snow seasons with every visit, photo and confirmation",
+    "Two poster designs and the street flyer",
 ]
 PAID = [
-    "Every paid feature, for good",
+    "Four more poster designs: snow, leaves, extra large, two languages",
+    "The season book: every visit and payment, ready to print",
 ]
-PRICE = 34
+PRICE = 5
 CAPS = {}
 FREE_CAPS = {}

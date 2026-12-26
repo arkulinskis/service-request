@@ -2,7 +2,7 @@ from anvil import *
 import anvil.server
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, router, sr, state
+from ... import auth, lifetime, router, sr, state
 
 THEMES = ["auto", "light", "dark"]
 
@@ -42,6 +42,7 @@ class Profile(ProfileTemplate):
         self.area_button.text = "Change" if spot else "Set my area"
         n["name_cap"].textContent = 'Your full name (others see "%s")' % (me.get("short") or "")
         self.name_box.text = me.get("name") or ""
+        self.pack_link.visible = lifetime.gate_on()
         self.admin_link.visible = bool(me.get("is_admin"))
         self._show_theme()
 
@@ -97,6 +98,9 @@ class Profile(ProfileTemplate):
         t = state.theme()
         for name, el in zip(THEMES, [self.theme_auto, self.theme_light, self.theme_dark]):
             el.classes["on"] = name == t
+
+    def pack_click(self, event):
+        lifetime.offer()
 
     def feedback_click(self, event):
         state.feedback()

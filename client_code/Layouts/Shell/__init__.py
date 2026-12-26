@@ -40,6 +40,7 @@ class Shell(ShellTemplate):
         self.guest_nav.visible = not me
         self.guest_board.classes["on"] = page == "board"
         self.guest_rules.classes["on"] = page == "rules"
+        self.guest_snow.classes["on"] = page == "snow"
         self.guest_actions.visible = not me and page != "auth"
         self.tabbar.visible = bool(me)
         self._menu(False)

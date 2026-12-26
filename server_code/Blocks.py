@@ -60,7 +60,7 @@ def save_block(data, block_id=None):
     design = data.get("design") if data.get("design") in [d["key"] for d in DESIGNS] else "hazard"
     if design not in FREE and not Lifetime.unlocked(me):
         return C.fail(Lifetime.LOCKED_MESSAGE)
-    fields = dict(name=name, headline=headline, area=C.text(data.get("area"), 60), lat=round(lat, 3), lng=round(lng, 3), tasks=tasks, design=design)
+    fields: dict = dict(name=name, headline=headline, area=C.text(data.get("area"), 60), lat=round(lat, 3), lng=round(lng, 3), tasks=tasks, design=design)
     if block_id:
         b = C.row_by_id(app_tables.blocks, block_id)
         if b is None or b["owner"] != me:

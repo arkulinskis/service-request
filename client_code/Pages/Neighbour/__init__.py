@@ -2,7 +2,9 @@ from anvil import *
 import anvil.server
 
 from ._anvil_designer import NeighbourTemplate
-from ... import router, sr, state
+from ... import build, router, sr, state
+from ...Dialogs.Ask import Ask
+from ..Checks import checks_html
 
 
 class Neighbour(NeighbourTemplate):
@@ -61,6 +63,30 @@ class Neighbour(NeighbourTemplate):
         n["no_reviews"].hidden = bool(revs)
         self.open_box.visible = bool(p.get("open"))
         self.open_panel.items = p.get("open") or []
+        self._checks()
+
+    def _checks(self):
+        """References and what was checked, by whom and when, and what nobody checked (Checks.py)."""
+        r = anvil.server.call("get_checks", self.p["id"])
+        c = r.get("checks") if r.get("ok") is not False else None
+        admin = bool((state.me() or {}).get("is_admin")) and not self.p.get("me")
+        self.checks_box.visible = bool(c and (c["items"] or self.p.get("me") or admin))
+        self.checks_panel.clear()
+        if not self.checks_box.visible:
+            return
+        s = build.Stack(self.checks_panel)
+        s.html(checks_html(c))
+        if self.p.get("me"):
+            s.button("Ask for a reference", lambda: router.go("checks"), "", "plus", big=False)
+        if admin:
+            s.button("I met this person", self._met, "", "hand", big=False)
+
+    def _met(self):
+        uid = self.p["id"]
+        if alert(Ask(title="You met %s?" % self.p["name"], ok="Yes, note it", text="Your name and today's date show on their page. It says you met, not that they are safe.",
+                     text_field={"label": "Where", "optional": True, "min": 0, "max": 120}, run=lambda v: anvil.server.call("admin_met", uid, v["text"])),
+                 buttons=[], role="app-dialog", dismissible=True):
+            self._checks()
 
     @handle("report_button", "click")
     def report_button_click(self, **event_args):

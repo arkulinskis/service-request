@@ -6,7 +6,7 @@ import anvil.server
 from anvil.js import window
 
 from ._anvil_designer import PostTemplate
-from ... import router, sr, state
+from ... import build, router, sr, state
 
 SIZE_INDEX = {"small": 0, "medium": 1, "large": 2}
 
@@ -25,6 +25,9 @@ class Post(PostTemplate):
         self.cat_filter = "season"
         self.query = ""
         self.use_bonus = True
+        self.circle = None   # how many helpers are in my trusted circle (asked once, on the last step)
+        self.guide = None    # the price guide (asked once, on the bounty step)
+        self.first_hours = 0
         self.P: dict = {"task": None, "title": "", "details": "", "size": "medium", "when_date": "", "when_note": "", "lat": None,
                         "lng": None, "area": "", "address": "", "base": 20, "bonus": 10, "bar": 80, "checklist": [],
                         "pay_method": "either", "photo_keys": []}
@@ -96,6 +99,7 @@ class Post(PostTemplate):
             else:
                 btn.removeAttribute("aria-current")
             num.textContent = "✓" if i < self.step else str(i + 1)
+        self.stops_panel.clear()
         self.limit_box.visible = bool(self.limit)
         n["limit_text"].textContent = self.limit or ""
         steps = [self.step_task, self.step_details, self.step_where, self.step_bounty, self.step_review]
@@ -164,6 +168,7 @@ class Post(PostTemplate):
         P, t, C = self.P, self.task(), self.C
         self.dom_nodes["bounty_lead"].textContent = "The minimum is %s. Fair bounties get done first." % sr.money(C["min_base"])
         self.base_box.text = P["base"]
+        self._guide_line()
         self.presets_panel.items = [{"key": t["prices"][i], "label": "%s ~%s" % (s["name"], sr.money(t["prices"][i]))} for i, s in enumerate(C["sizes"])]
         self.dom_nodes["use_bonus"].checked = self.use_bonus
         self.bonus_box.visible = self.use_bonus
@@ -172,6 +177,44 @@ class Post(PostTemplate):
         for key, node in (("cash", self.dom_nodes["pay_cash"]), ("etransfer", self.dom_nodes["pay_etransfer"]), ("either", self.dom_nodes["pay_either"])):
             node.checked = P["pay_method"] == key
         self._explain()
+
+    def _guide_line(self):
+        """Where the price comes from: finished jobs here when there are enough, otherwise our own suggestion."""
+        if self.guide is None:
+            try:
+                self.guide = {i["key"]: i for i in anvil.server.call_s("get_price_guide")["items"]}
+            except Exception:
+                self.guide = {}
+        size = [z for z in (self.guide.get(self.P["task"]) or {}).get("sizes") or [] if z["size"] == self.P["size"]]
+        if size and size[0]["source"] == "done":
+            z = size[0]
+            text = "%s finished jobs like this here paid %s to %s, most often about %s." % (z["jobs"], sr.money(z["low"]), sr.money(z["high"]), sr.money(z["mid"]))
+        else:
+            text = "The prices below are our own suggestion. Not enough jobs like this are finished here yet to show real ones."
+        sr.rich(self.dom_nodes["guide_line"], sr.esc(text) + ' <a href="#prices" target="_blank">Price guide</a>')
+
+    def _first_choice(self):
+        """Offer it to my trusted circle first, for a stated time (Circle.py)."""
+        self.first_panel.clear()
+        if self.circle is None:
+            try:
+                self.circle = len((anvil.server.call_s("get_circle") or {}).get("circle") or [])
+            except Exception:
+                self.circle = 0
+        if not self.circle:
+            return
+        s = build.Stack(self.first_panel)
+        s.say("Who sees it first?", "srn-label")
+        s.choices([(0, "Everybody, now", "", None)] + [(h, "My circle for %d hours" % h, "", None) for h in (2, 12, 24)], self.first_hours, self._first_pick, "srn-tight")
+
+    def _first_pick(self, hours):
+        self.first_hours = hours
+        self._first_choice()
+
+    def _show_stops(self, stops):
+        self.stops_panel.clear()
+        build.Stack(self.stops_panel).html(build.stops_html(stops))
+        window.SRN.toView(".srn-stop")
 
     def _money_chips(self):
         P = self.P
@@ -198,6 +241,7 @@ class Post(PostTemplate):
         for node in (n["rule0"], n["rule1"], n["rule2"]):
             node.checked = False
         self.error_label.visible = False
+        self._first_choice()
 
     def _aside(self):
         P = self.P
@@ -284,6 +328,11 @@ class Post(PostTemplate):
             if err:
                 state.toast(err, "error")
                 return
+            if self.step == 1:   # licensed or dangerous work: say so now, not after five steps (the server checks again)
+                stops = (anvil.server.call("check_job_text", self.P["title"] + ". " + self.P["details"]) or {}).get("stops")
+                if stops:
+                    self._show_stops(stops)
+                    return
         self.step = to
         self.seen = max(self.seen, to)
         self._frame()
@@ -423,6 +472,7 @@ class Post(PostTemplate):
             return
         data = dict(self.P)
         data["bonus"] = self.P["bonus"] if self.use_bonus else 0
+        data["first_hours"] = self.first_hours or None
         data["checklist"] = [c for c in self.P["checklist"] if c]
         self.post_button.enabled = False
         try:
@@ -430,6 +480,8 @@ class Post(PostTemplate):
         finally:
             self.post_button.enabled = not self.limit
         if r.get("ok") is False:
+            if r.get("stops"):
+                self._show_stops(r["stops"])
             self._fail(r.get("error") or "That didn't work.")
             return
         if r.get("status") == "review":

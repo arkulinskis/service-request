@@ -27,6 +27,12 @@ class OfferCard(OfferCardTemplate):
         over = o["ask"] - self.item["base"]
         d["counter"].hidden = over <= 0
         d["counter"].textContent = "Counter-offer: +" + sr.money(over)
+        more = []
+        if (o.get("trip") or 0) > 1:
+            more.append("<span>%s One trip, %s on your street</span>" % (sr.icon("route"), sr.plural(o["trip"], "job")))
+        if o.get("checks"):
+            more.append('<a href="%s">%s</a>' % (router.href("checks", h["id"]), sr.esc(o["checks"])))
+        sr.rich(d["extra"], "".join(more))
         d["msg"].textContent = o.get("message") or ""
         d["when"].hidden = not o.get("when")
         d["when_t"].textContent = o.get("when") or ""

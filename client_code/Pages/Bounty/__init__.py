@@ -4,7 +4,7 @@ import anvil.server
 from anvil.js import window
 
 from ._anvil_designer import BountyTemplate
-from ... import router, sr, state
+from ... import build, router, sr, state
 from ...Dialogs.Ask import Ask
 from ...Dialogs.ChangeDeal import ChangeDeal
 
@@ -134,6 +134,8 @@ class Bounty(BountyTemplate):
         n["agreed"].hidden = not (b["base"] > (b.get("posted_base") or b["base"]))
         sr.rich(n["agreed"], sr.icon("arrow") + " Agreed at %s (posted at %s)." % (sr.esc(sr.money(b["base"])), sr.esc(sr.money(b.get("posted_base") or b["base"]))))
         self._action(r, s)
+        self._extras(r, s)
+        self._pairs(r, s)
         people = []
         if r != "poster" and b.get("poster"):
             people.append({"p": b["poster"], "role": "poster", "title": "Posted by"})
@@ -177,6 +179,85 @@ class Bounty(BountyTemplate):
         node.setAttribute("href", href)
         sr.rich(node, (sr.icon(icon) if icon else "") + sr.esc(text))
         self._link = mode
+
+    # ------------------------------------------------------------------ first offer, family, booking again, the season
+    def _extras(self, r, s):
+        """What the newer features add to the side panel, under the main action."""
+        b = self.b
+        self.nd_box.clear()
+        x = build.Stack(self.nd_box)
+        if b.get("on_behalf"):
+            x.small("This job is for %s. %s arranges it." % (b["on_behalf"], sr.first((b.get("poster") or {}).get("name"))))
+        if b.get("posted_by") and r in ("poster", "helper"):
+            x.small("Posted by %s, family helper." % b["posted_by"])
+        f = b.get("first")
+        if f and s == "open":
+            until = sr.fmt_datetime(f["until"])
+            if r == "poster":
+                x.say("Your circle is asked first, until %s. Then it goes on the board by itself." % until)
+                x.button("Open it to everybody now", lambda: self._act("It's on the board", "open_to_all", self.id), "", "users", big=False)
+            elif f["you"] and not f["you_no"] and not b.get("my_offer"):
+                x.say("You're asked first, until %s. No is fine too: nothing is noted." % until)
+                x.button("Not this time", self._first_no, "", None, big=False)
+        done = s == "done" and r == "poster" and b.get("helper")
+        if done:
+            H = sr.first(b["helper"]["name"])
+            x.buttons([("Book %s again" % H, self._again, "primary", "refresh")], big=False)
+            if b.get("cat") == "snow" or (sr.task(b["task"]) or {}).get("cat") == "snow":
+                x.button("Keep %s for the whole winter" % H, lambda: router.go("snow", "new", self.id), "", "snow", big=False)
+            x.quiet("Add %s to my trusted circle" % H, self._to_circle)
+
+    def _first_no(self):
+        if state.call("first_no", self.id):
+            state.toast("That's fine. No mark, nobody minds.", "ok")
+            router.go("circle")
+
+    def _to_circle(self):
+        if state.call("circle_add", self.b["helper"]["id"]):
+            state.toast("%s is in your circle" % sr.first(self.b["helper"]["name"]), "ok")
+
+    def _again(self):
+        b, bid, out = self.b, self.id, {}
+        H = sr.first(b["helper"]["name"])
+
+        def run(v):
+            r = anvil.server.call("book_again", bid, None, v["n1"])
+            out.update(r or {})
+            return r
+        if alert(Ask(title="Book %s again?" % H, ok="Ask %s first" % H, run=run,
+                     text="Same job, same place. %s is asked first, for 24 hours. After that it goes on the board." % H,
+                     numbers=[{"label": "Price ($)", "min": 20, "max": 500, "value": b["base"]}]),
+                 buttons=[], role="app-dialog", dismissible=True):
+            router.go("bounty", out.get("id"))
+
+    # ------------------------------------------------------------------ before and after (Shots.py)
+    def _pairs(self, r, s):
+        """The two people (and a moderator) see before and after photos side by side. The helper adds them while the job is
+        under way; the picture is redrawn in the browser first, so its location data never leaves the phone."""
+        sh = self.b.get("shots") or {}
+        some = bool(sh.get("before") or sh.get("after"))
+        live = s == "assigned" and r in ("poster", "helper")
+        self.pair_sec.visible = some or live
+        self.pair_panel.clear()
+        if not (some or live):
+            return
+        x = build.Stack(self.pair_panel)
+        if some:
+            x.html(window.SRN.pair(sr.js({"shots": sh, "api": str(anvil.server.get_api_origin()).rstrip("/")})))
+        if live:
+            if not some:
+                x.small("A photo before you start and one after, from the same spot. Only the two of you see them, for 60 days."
+                        if r == "helper" else "Take a photo of how it looks now. Only you and your helper see it, for 60 days.")
+            if len(sh.get("before") or []) < 3:
+                x.photos("Add a before photo", self._shot("before"), self._reload)
+            if r == "helper" and len(sh.get("after") or []) < 3:
+                x.photos("Add an after photo", self._shot("after"), self._reload)
+            mine = [p for side in ("before", "after") for p in sh.get(side) or [] if p.get("mine")]
+            if mine:
+                x.quiet("Remove my last photo", lambda: self._act("Photo removed", "delete_shot", mine[-1]["id"]))
+
+    def _shot(self, side):
+        return lambda full, thumb: anvil.server.call_s("add_shot", "bounty", self.id, side, full, thumb)
 
     def _dispute(self, text="Something's wrong"):
         self.dispute_link.text = text

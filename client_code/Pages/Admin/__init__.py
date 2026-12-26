@@ -3,6 +3,7 @@ import anvil.js
 
 from ._anvil_designer import AdminTemplate
 from ... import sr, state
+from ...Dialogs.LifetimeSales import LifetimeSales
 
 TABS = ["overview", "queue", "safety", "bounties", "feedback", "users", "demo"]
 STATUSES = ["all", "review", "open", "assigned", "submitted", "validated", "paid", "done", "disputed", "cancelled", "rejected", "removed"]
@@ -151,6 +152,10 @@ class Admin(AdminTemplate):
     @handle("search_button", "click")
     def search_button_click(self, **event_args):
         self._users(self.search_box.text)
+
+    @handle("sales_button", "click")
+    def sales_button_click(self, **event_args):
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
 
     # ---- demo data
     def _demo(self):

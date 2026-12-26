@@ -69,7 +69,7 @@ def get_trips(lat=None, lng=None):
     trips = []
     if me is not None and getattr(app_tables, "bundles", None) is not None:
         for t in app_tables.bundles.search(tables.order_by("created", ascending=False), helper=me)[:6]:
-            rows = []
+            rows: list = []
             for bid in t["jobs"] or []:
                 b = C.row_by_id(app_tables.bounties, bid)
                 o = app_tables.offers.get(bounty=b, helper=me) if b is not None else None

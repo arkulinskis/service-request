@@ -510,7 +510,7 @@ def get_season_book(season_id):
         return C.fail("This season isn't yours.")
     if not Lifetime.unlocked(me):
         return C.fail(Lifetime.LOCKED_MESSAGE)
-    rows = []
+    rows: list = []
     for v in reversed(_visits(s)):
         if v["status"] in ("off", "cant"):
             continue

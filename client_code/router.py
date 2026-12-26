@@ -25,6 +25,18 @@ PAGES = {
     "neighbour": (None, "Neighbour"),
     "rules": (None, "Rules & safety"),
     "flyer": (None, "Street flyer"),
+    "snow": (None, "Snow season"),
+    "simple": (None, "The simple way"),
+    "desk": (None, "Call desk"),
+    "family": (None, "Family helper"),
+    "checks": (None, "References and checks"),
+    "circle": ("user", "Trusted circle"),
+    "trips": (None, "One street, one trip"),
+    "poster": ("user", "Street posters"),
+    "block": (None, "Your block"),
+    "prices": (None, "Price guide"),
+    "stops": (None, "What we never post"),
+    "book": ("user", "Season book"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
@@ -65,6 +77,42 @@ def _form(name):
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile
+    if name == "snow":
+        from .Pages.Snow import Snow
+        return Snow
+    if name == "simple":
+        from .Pages.Simple import Simple
+        return Simple
+    if name == "desk":
+        from .Pages.Desk import Desk
+        return Desk
+    if name == "family":
+        from .Pages.Family import Family
+        return Family
+    if name == "checks":
+        from .Pages.Checks import Checks
+        return Checks
+    if name == "circle":
+        from .Pages.Circle import Circle
+        return Circle
+    if name == "trips":
+        from .Pages.Trips import Trips
+        return Trips
+    if name == "poster":
+        from .Pages.Poster import Poster
+        return Poster
+    if name == "block":
+        from .Pages.Block import Block
+        return Block
+    if name == "prices":
+        from .Pages.Prices import Prices
+        return Prices
+    if name == "stops":
+        from .Pages.Stops import Stops
+        return Stops
+    if name == "book":
+        from .Pages.Book import Book
+        return Book
     if name == "flyer":
         from .Pages.Flyer import Flyer
         return Flyer

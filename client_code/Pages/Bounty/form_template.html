@@ -46,6 +46,7 @@
                 <a class="ui-btn sm" target="_blank" rel="noopener" anvil:dom-node="directions"><i class="ic ic-route"></i>Directions</a>
                 <a class="ui-btn sm primary" href="#proof" anvil:dom-node="jump" anvil:on-dom:click="self.jump_click"><i class="ic ic-camera"></i>Send proof</a>
               </div>
+              <anvil-component type="LinearPanel" name="nd_box" prop:role='["srn-stack", "srn-inbt"]'></anvil-component>
               <div class="bt-track" anvil:name="track_box">
                 <h3 class="bt-sub-h">Job day</h3>
                 <ol class="bt-steps" anvil:dom-node="track" aria-label="Job day progress"></ol>
@@ -124,6 +125,11 @@
         </aside>
 
         <div class="bt-main">
+          <section class="ui-card bt-sec" anvil:name="pair_sec">
+            <h2><i class="ic ic-camera"></i>Before and after</h2>
+            <anvil-component type="LinearPanel" name="pair_panel" prop:role='["srn-stack"]'></anvil-component>
+          </section>
+
           <section class="ui-card bt-sec" anvil:name="photos_sec">
             <h2><i class="ic ic-image"></i>Photos</h2>
             <anvil-component type="RepeatingPanel" name="photos_panel" prop:item_template="Service_Request.Items.PhotoThumb" prop:role='["sr-photos"]'></anvil-component>
