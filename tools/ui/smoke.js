@@ -107,6 +107,8 @@
     const nb = $('.bt-person a.bt-who');
     if (nb) await open(nb.getAttribute('href'), /How records work/); else bad.push('no poster card on the bounty');
     await open('#rules', /Six scams/);
+    for (const [h, t] of [['#snow', /Tonight in Montr/], ['#simple', /What do you need/], ['#stops', /What we never post/], ['#prices', /Price guide|suggest/], ['#family', /Family helper/],
+      ['#checks', /References/], ['#trips', /one trip/], ['#desk', /Call desk/], ['#block/nothing1', /ended|poster/]]) await open(h, t);
     await open('#rules/scams', /Six scams/);
     await open('#flyer', /Need a hand/);
     await open('#flyer' + bountyHref.replace('#bounty', ''), /Help wanted/);
@@ -139,6 +141,7 @@
     }
     for (const t of ['jobs', 'jobs/posted', 'jobs/doing', 'jobs/offers']) await open('#' + t, /My jobs/);
     await open('#ledger', /Ledger/);
+    for (const [h, t] of [['#snow/new', /Who clears it/], ['#simple/leaves', /How big/], ['#circle', /Trusted circle/], ['#poster/new', /poster for your block/], ['#desk', /Say this first/], ['#family', /Who helps whom/]]) await open(h, t);
     await open('#profile', /Helper profile/);
     await dialog('area picker', button(/Set my area|Change/), /Name of the area/);
     const pub = $('.pf-head a.ui-btn');
@@ -151,6 +154,8 @@
     if (!(await signUp('Admin Tester', 'admin@example.com', adminPw))) await signIn('admin@example.com', adminPw);
     for (const t of ['overview', 'queue', 'safety', 'bounties', 'feedback', 'users', 'demo']) await open('#admin/' + t, /Admin/);
     await open(bountyHref, /About the job/);
+    await open('#admin/overview', /Admin/);
+    await dialog('lifetime sales', button(/Lifetime sales/), /./);
     await signOut();
     log.push(bad.length ? 'PROBLEMS: ' + bad.join(' | ') : 'PASSED');
     return { ok: !bad.length, log: log };

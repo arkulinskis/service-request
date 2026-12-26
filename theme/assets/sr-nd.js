@@ -221,7 +221,7 @@
     }
     function look() {
       var dark = document.documentElement.classList.contains('ui-dark'), snowy = me.job !== 'leaves';
-      M.snow.color.set(dark ? '#c9d4e6' : '#f3f7fc'); far.color.copy(snowy && cm > 1 ? M.snow.color : M.lawn.color); road.color.set(dark ? '#24262b' : '#5c5b58'); M.wall.color.set(dark ? '#4d4637' : '#e8d9b8'); line.color.set(dark ? '#000' : '#111');
+      M.snow.color.set(dark ? '#c9d4e6' : '#f8fbff'); M.snow.emissive.set(dark ? '#000' : '#2c3036'); far.emissive.copy(snowy && cm > 1 ? M.snow.emissive : new T.Color('#000')); far.color.copy(snowy && cm > 1 ? M.snow.color : M.lawn.color); road.color.set(dark ? '#24262b' : '#5c5b58'); M.wall.color.set(dark ? '#4d4637' : '#e8d9b8'); line.color.set(dark ? '#000' : '#111');
       M.glass.color.set(dark ? '#ffd76a' : '#bcd7e8'); M.glass.emissive.set(dark ? '#c98a10' : '#000'); sun.intensity = dark ? 1.5 : 2.3; sky.intensity = dark ? .95 : 1.15;
       crownMat.color.set(snowy ? (dark ? '#aab6c8' : '#e9eef2') : '#d9772b'); cap.visible = hood.visible = snowy && cm > 1;
     }

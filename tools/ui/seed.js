@@ -52,8 +52,8 @@
     await auth('#auth/signup', ['Rosa Marin', rosa, pw]);
     const season = await call('season_start', Object.assign({ what: 'steps', depth: 5, price: 25, pay_method: 'either', note: 'The shovel is behind the door.' }, place));
     const j1 = await call('post_bounty', job('Clear the front steps', 'sidewalk', 25));
-    const j2 = await call('post_bounty', job('Bring the bins back in', 'bins', 20));
-    const block = await call('save_block', { name: 'Our block of Drolet', headline: 'Need a hand on this block?', tasks: ['sidewalk', 'leaves', 'bins'], design: 'hazard', area: 'Villeray', lat: place.lat, lng: place.lng });
+    const j2 = await call('post_bounty', job('Put the bins out on Sunday evening', 'curb', 20));
+    const block = await call('save_block', { name: 'Our block of Drolet', headline: 'Need a hand on this block?', tasks: ['sidewalk', 'leaves', 'curb'], design: 'hazard', area: 'Villeray', lat: place.lat, lng: place.lng });
     S.block = '#block/' + id(block.block.code);
     const fam = await call('family_invite', 'parent', 'Daughter');
     S.family = '#family/join/' + id(fam.code);

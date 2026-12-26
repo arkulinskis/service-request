@@ -28,7 +28,7 @@ class Profile(ProfileTemplate):
         n["av"].textContent = state.initials(me.get("name"))
         n["name"].textContent = me.get("name") or ""
         n["email"].textContent = (me.get("email") or "") + ((" · member since " + sr.fmt_date(me["joined"], {"month": "long", "year": "numeric"})) if me.get("joined") else "")
-        sr.rich(n["seen_as"], "Neighbours see you as <b>%s</b>.%s" % (sr.esc(me.get("short") or ""),
+        sr.rich(n["seen_as"], "Neighbours see you as <b>%s</b>%s" % (sr.esc(me.get("short") or ""),
                 (' <span class="ui-badge warn">%s</span>' % sr.esc(sr.plural(me["strikes"], "strike"))) if me.get("strikes") else ""))
         n["public_link"].setAttribute("href", router.href("neighbour", me.get("id")))
         self.helper_on.checked = bool(me.get("helper_on"))

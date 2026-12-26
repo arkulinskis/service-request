@@ -30,6 +30,6 @@ class Book(BookTemplate):
         self.dom_nodes["sheet"].innerHTML = (
             '<article class="srn-sheet srn-booksheet"><h2>Snow season book</h2><dl class="srn-facts"><dt>What</dt><dd>%s, from %s cm</dd><dt>Where</dt><dd>%s%s</dd><dt>For</dt><dd>%s</dd><dt>By</dt><dd>%s</dd>'
             '<dt>Season</dt><dd>%s to %s</dd></dl><table class="srn-table"><thead><tr><th>Day</th><th>Who came</th><th>Reason noted</th><th>Clear</th><th>Money</th><th class="n">Price</th></tr></thead><tbody>%s</tbody></table>'
-            '<p class="srn-total">%s visits, <b>%s</b></p><p class="srn-small">Written by the two neighbours in Service Request. It is their record, not a receipt from a company.</p></article>') % (
+            '<p class="srn-total">%s cleared, <b>%s</b></p><p class="srn-small">Written by the two neighbours in Service Request. It is their record, not a receipt from a company.</p></article>') % (
             e(b["what"]), b["depth"], e(b["address"] + ", " if b["address"] else ""), e(b["area"]), e(b["poster"]), e(b["helper"]), sr.fmt_date(b["from"]), sr.fmt_date(b["ends"]), rows,
-            len(b["rows"]), e(sr.money(b["total"])))
+            sr.plural(len([x for x in b["rows"] if x["status"] in ("confirmed", "paid", "settled")]), "visit"), e(sr.money(b["total"])))

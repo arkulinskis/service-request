@@ -130,8 +130,8 @@ def accept_offer(offer_id):
     o["status"] = "accepted"
     for other in app_tables.offers.search(bounty=b, status="pending"):
         other["status"] = "declined"
-    log(b, "poster", "Picked %s%s. The address is now shared with them." % (C.public_name(o["helper"]),
-                                                                            (" at their price of %s" % C.money(o["ask"])) if raised else ""))
+    log(b, "poster", "Picked %s%s. The address is now shared with them." % (
+        (C.public_name(o["helper"]), " at their price of %s" % C.money(o["ask"])) if raised else (C.public_name(o["helper"]).rstrip("."), "")))
     ping(b, "helper")
     return C.ok()
 
