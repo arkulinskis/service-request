@@ -21,6 +21,7 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
+from . import Safety
 
 NEW_LIVE, LIVE = 2, 6            # live bounties a poster may have (new account, established)
 NEW_ACTIVE, ACTIVE = 2, 4        # jobs a helper may have on the go
@@ -64,7 +65,11 @@ def scan(text):
     """The reasons this text needs a moderator (empty list = fine)."""
     t = text or ""
     out = []
-    for pattern, why in SCAM + UNSAFE:
+    for pattern, why in SCAM:
+        if re.search(pattern, t, re.I) and why not in out:
+            out.append(why)
+    t = Safety.harmless_out(t)  # "brush the roof of my car" needs no moderator
+    for pattern, why in UNSAFE:
         if re.search(pattern, t, re.I) and why not in out:
             out.append(why)
     return out
@@ -147,12 +152,14 @@ def active_jobs(user):
     return [b for b in app_tables.bounties.search(helper=user) if b["status"] in ("assigned", "submitted")]
 
 
-def can_help(user):
-    """None if this person may take on another job, else the reason why not."""
+def can_help(user, bundle=None):
+    """None if this person may take on another job, else the reason why not. Jobs of one trip (Trips.py) count as one."""
     if paused(user):
         return "Your account is paused after reports, so you can't make offers right now. Write to us through Submit feedback."
     cap = NEW_ACTIVE if is_new(user, "helper") else ACTIVE
-    if len(active_jobs(user)) >= cap:
+    from . import Trips
+    jobs = Trips.count(active_jobs(user), user, bundle)
+    if jobs >= cap:
         return ("New helpers can have %d jobs on the go. Finish one first." % NEW_ACTIVE if cap == NEW_ACTIVE
                 else "You already have %d jobs on the go. Finish one first." % ACTIVE)
     return None
@@ -175,6 +182,7 @@ def record(user, role):
 
 # ---------------------------------------------------------------------------------- reports
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def report(kind, text, bounty_id=None, user_id=None):
     """Anyone signed in can report a bounty or a person. Moderators see it in Admin -> Trust & safety."""
     me = C.require_user()
@@ -226,6 +234,7 @@ def admin_queue():
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def admin_approve(bounty_id):
     C.require_admin()
     b = C.row_by_id(app_tables.bounties, bounty_id)
@@ -238,6 +247,7 @@ def admin_approve(bounty_id):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def admin_reject(bounty_id, note):
     C.require_admin()
     b = C.row_by_id(app_tables.bounties, bounty_id)
@@ -274,6 +284,7 @@ def admin_safety():
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def admin_resolve_report(report_id, action, note=""):
     C.require_admin()
     r = C.row_by_id(app_tables.reports, report_id)
@@ -290,6 +301,7 @@ def admin_resolve_report(report_id, action, note=""):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def admin_resolve_dispute(bounty_id, outcome, strike_who=None, note=""):
     """outcome: full (base + bonus owed), base (base only), done (payment confirmed, close it), cancel (nothing owed)."""
     C.require_admin()

@@ -16,7 +16,7 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import Bounties, Catalog, Trust
+from . import Bounties, Catalog, Shots, Trips, Trust
 from .Bounties import log, ping
 
 HELPER_TAGS = ["On time", "Great work", "Friendly", "Went the extra mile", "Tidy", "Good communication"]
@@ -37,6 +37,7 @@ def _bounty_for(me, bounty_id, need_role, statuses):
 
 # ---------------------------------------------------------------------------------- offers
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def make_offer(bounty_id, message, when_text="", ask=None):
     me = C.require_user()
     b = C.row_by_id(app_tables.bounties, bounty_id)
@@ -44,6 +45,8 @@ def make_offer(bounty_id, message, when_text="", ask=None):
         return C.fail("This bounty isn't taking offers any more.")
     if b["poster"] == me:
         return C.fail("You can't make an offer on your own bounty.")
+    if Bounties.hidden_from(b, me):
+        return C.fail("This job isn't on the board yet. Look again a little later.")
     why = Trust.can_help(me)
     if why:
         return C.fail(why)
@@ -75,6 +78,7 @@ def make_offer(bounty_id, message, when_text="", ask=None):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def withdraw_offer(offer_id):
     me = C.require_user()
     o = C.row_by_id(app_tables.offers, offer_id)
@@ -89,6 +93,7 @@ def withdraw_offer(offer_id):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def decline_offer(offer_id):
     me = C.require_user()
     o = C.row_by_id(app_tables.offers, offer_id)
@@ -102,6 +107,7 @@ def decline_offer(offer_id):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def accept_offer(offer_id):
     me = C.require_user()
     o = C.row_by_id(app_tables.offers, offer_id)
@@ -113,11 +119,13 @@ def accept_offer(offer_id):
     why = Trust.can_post(me) if Trust.overdue(me) or Trust.paused(me) else None
     if why:
         return C.fail(why)
-    why = Trust.can_help(o["helper"])
+    why = Trust.can_help(o["helper"], Trips.bundle_of(o))
     if why:
         return C.fail("%s can't take on another job right now. Pick someone else, or wait a little." % C.public_name(o["helper"]))
     now = C.now()
     raised = o["ask"] > b["base"]
+    if C.actor() is not None and C.actor() == o["helper"]:
+        return C.fail("You can't pick yourself for a job you look after. %s can." % C.public_name(me))
     b.update(helper=o["helper"], status="assigned", assigned_at=now, updated=now, base=o["ask"], offer_count=0)
     o["status"] = "accepted"
     for other in app_tables.offers.search(bounty=b, status="pending"):
@@ -129,6 +137,7 @@ def accept_offer(offer_id):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def back_out(bounty_id, reason):
     """The helper can't do it after all: the bounty goes back on the board (it counts as a drop-out)."""
     me = C.require_user()
@@ -164,6 +173,8 @@ def _reopen(b, helper):
 def col(b, name):
     try:
         return b[name]
+    except tables.TransactionConflict:
+        raise
     except Exception:
         return None
 
@@ -172,6 +183,8 @@ def _set_col(b, name, value):
     try:
         b[name] = value
         return True
+    except tables.TransactionConflict:
+        raise
     except Exception as e:  # column not created yet, or a real write error: keep it traceable
         print("_set_col %s failed: %r" % (name, e))
         return False
@@ -192,6 +205,7 @@ def no_show_open(b):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def check_in(bounty_id, step):
     """The helper on a booked job: "On my way" (otw) or "I'm here" (here). The poster sees the times."""
     me = C.require_user()
@@ -215,6 +229,7 @@ def check_in(bounty_id, step):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def release_no_show(bounty_id, note=""):
     """The poster: the helper never came. The bounty goes back on the board; it counts as a drop-out and a no-show."""
     me = C.require_user()
@@ -234,6 +249,7 @@ def release_no_show(bounty_id, note=""):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def propose_change(bounty_id, base, add_items, reason):
     """Either side of a booked job proposes a new deal: a new bounty and/or extra checklist items. The other accepts."""
     me = C.require_user()
@@ -287,6 +303,7 @@ def _deal_text(change):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def answer_change(bounty_id, accept):
     """The other side accepts or declines the proposal. Accepting changes the bounty and the checklist."""
     me = C.require_user()
@@ -311,6 +328,7 @@ def answer_change(bounty_id, accept):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def withdraw_change(bounty_id):
     me = C.require_user()
     b = C.row_by_id(app_tables.bounties, bounty_id)
@@ -332,6 +350,7 @@ def _checks(values, n):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def submit_proof(bounty_id, self_checks, note, photo_keys, payout_method, payout_email="", remember=False):
     me = C.require_user()
     b, err = _bounty_for(me, bounty_id, "helper", ("assigned",))
@@ -355,7 +374,7 @@ def submit_proof(bounty_id, self_checks, note, photo_keys, payout_method, payout
     photos, problem = Photos.claim(me, photo_keys or [], 6, bounty=b)
     if problem:
         return C.fail(problem)
-    if not photos:
+    if not photos and not Shots.count("bounty", b, "after"):  # the "after" view of a pair counts as proof too
         return C.fail("Add at least one photo of the finished job: it's your proof.")
     for p in photos:
         p["bounty"] = b
@@ -392,6 +411,7 @@ def apply_validation(b, checks, note, auto=False):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def validate_work(bounty_id, checks, note=""):
     me = C.require_user()
     b, err = _bounty_for(me, bounty_id, "poster", ("submitted",))
@@ -428,6 +448,7 @@ def _count_payment(b, when):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def mark_paid(bounty_id, method, ref=""):
     me = C.require_user()
     b, err = _bounty_for(me, bounty_id, "poster", ("validated",))
@@ -451,6 +472,7 @@ def mark_paid(bounty_id, method, ref=""):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def confirm_received(bounty_id):
     me = C.require_user()
     b, err = _bounty_for(me, bounty_id, "helper", ("validated", "paid"))
@@ -463,6 +485,7 @@ def confirm_received(bounty_id):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def open_dispute(bounty_id, reason):
     """Either side asks a moderator: unfair score, not paid, poor work, no-show..."""
     me = C.require_user()
@@ -483,6 +506,7 @@ def open_dispute(bounty_id, reason):
 
 # ---------------------------------------------------------------------------------- chat
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def send_message(bounty_id, text):
     me = C.require_user()
     b = C.row_by_id(app_tables.bounties, bounty_id)
@@ -537,6 +561,7 @@ def _rerate(subject, subject_role):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def leave_review(bounty_id, stars, tags, text=""):
     me = C.require_user()
     b = C.row_by_id(app_tables.bounties, bounty_id)

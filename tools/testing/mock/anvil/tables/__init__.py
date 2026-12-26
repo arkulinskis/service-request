@@ -35,6 +35,10 @@ if "users" not in TYPES:
     TYPES["users"] = dict(USERS_BUILTIN)
 
 
+class TransactionConflict(Exception):
+    pass
+
+
 class TableError(Exception):
     pass
 

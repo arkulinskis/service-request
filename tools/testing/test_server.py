@@ -541,9 +541,15 @@ if "legal_server" in M:
     ok(call("legal_accept", st["version"], "signup"))
     assert ana["legal_source"] == "signup" and call("legal_state")["accepted_version"] == st["version"]
 
+# ---------------------------------------------------------------------------------- the ten New Dawn ideas
+for _part in ("part_safety.py", "part_newdawn.py"):
+    exec(compile((HERE / _part).read_text(encoding="utf-8"), _part, "exec"))
+
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "get_board", "get_bounty", "get_catalog", "get_neighbour", "legal_state", "legal_accept", "lifetime_status", "lifetime_confirm"}
+PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "get_board", "get_bounty", "get_catalog", "get_neighbour", "legal_state", "legal_accept", "lifetime_status", "lifetime_confirm",
+          "check_job_text", "get_stop_list", "get_snow_report", "get_season_invite", "get_family_invite", "get_checks", "get_reference",
+          "get_trips", "get_block", "get_price_guide", "get_desk"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

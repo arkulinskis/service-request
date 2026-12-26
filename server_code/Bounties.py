@@ -25,7 +25,7 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import Catalog, DemoData, Trust
+from . import Catalog, Checks, DemoData, Safety, Shots, Trips, Trust
 
 MONTREAL = (45.5088, -73.5878)
 CLOSED = ("cancelled", "rejected", "expired", "removed")
@@ -35,6 +35,8 @@ SWEEP_EVERY = 120  # seconds
 # ---------------------------------------------------------------------------------- small helpers
 def log(b, who, text):
     entries = list(b["log"] or [])
+    if C.actor() is not None:  # a family helper did this in the poster's name: say so, always
+        text = "%s (done by %s, family helper)" % (C.text(text, 230), C.public_name(C.actor()))
     entries.append({"at": C.iso(C.now()), "who": who, "text": C.text(text, 300)})
     b["log"] = entries[-60:]
 
@@ -64,6 +66,14 @@ def fuzz(lat, lng):
     return lat + d * math.cos(a) / 111320.0, lng + d * math.sin(a) / (111320.0 * max(0.2, math.cos(math.radians(lat))))
 
 
+def _first_view(b, me, r):
+    f = first_offer(b)
+    if f is None:
+        return None
+    return {"until": f["until"], "asked": len(f["ids"]), "no": len(f.get("no") or []) if r == "poster" else None,
+            "you": me is not None and me.get_id() in f["ids"], "you_no": me is not None and me.get_id() in (f.get("no") or [])}
+
+
 def person(u, role_name):
     if u is None:
         return None
@@ -88,6 +98,20 @@ def card(b, me, center):
             "demo": bool(b["is_demo"]), "poster": person(b["poster"], "poster"), "details": (b["details"] or "")[:160]}
 
 
+def first_offer(b):
+    """While a job is offered to the poster's circle first: {ids, until, no}, else None (see Circle.py)."""
+    f = C.extra(b).get("first") or {}
+    if not f.get("until") or f["until"] <= C.iso(C.now()):
+        return None
+    return f if [i for i in f.get("ids") or [] if i not in (f.get("no") or [])] else None
+
+
+def hidden_from(b, me):
+    """True while only the poster's circle may see this job and `me` isn't in it."""
+    f = first_offer(b)
+    return f is not None and (me is None or me.get_id() not in f["ids"])
+
+
 def center_for(me, lat=None, lng=None):
     lat, lng = C.number(lat), C.number(lng)
     if lat is not None and lng is not None and -90 <= lat <= 90 and -180 <= lng <= 180:
@@ -99,6 +123,14 @@ def center_for(me, lat=None, lng=None):
 
 # ---------------------------------------------------------------------------------- timers
 def sweep(force=False):
+    try:
+        _sweep(force)
+    except tables.TransactionConflict:
+        pass  # someone else's visit is doing the same tidying right now
+
+
+@tables.in_transaction
+def _sweep(force):
     last = C.get_setting("swept_at")
     now = C.now()
     if not force and last and (now - dt.datetime.fromisoformat(last)).total_seconds() < SWEEP_EVERY:
@@ -128,7 +160,7 @@ def get_board(lat=None, lng=None):
     me = C.me()
     center = center_for(me, lat, lng)
     rows = app_tables.bounties.search(tables.order_by("created", ascending=False), status="open")
-    items = [card(b, me, center) for b in rows[:300]]
+    items = [card(b, me, center) for b in rows[:300] if b["poster"] == me or not hidden_from(b, me)]
     return {"items": items, "center": {"lat": center[0], "lng": center[1]},
             "spot": ({"lat": me["spot_lat"], "lng": me["spot_lng"], "label": me["spot_label"] or ""}
                      if me is not None and me["spot_lat"] is not None else None),
@@ -140,6 +172,7 @@ def _offer(o, viewer_role):
     h = o["helper"]
     return {"id": o.get_id(), "message": o["message"] or "", "when": o["when_text"] or "", "ask": o["ask"], "status": o["status"],
             "created": C.iso(o["created"]), "helper": person(h, "helper"),
+            "trip": Trips.size(o), "checks": Checks.short(h),
             "skills": list((h["skills"] or [])[:6]) if h else [], "bio": (h["bio"] or "")[:200] if h else ""}
 
 
@@ -153,6 +186,8 @@ def get_bounty(bounty_id):
         return C.fail("This bounty doesn't exist any more.")
     r = role(b, me)
     party = r in ("poster", "helper", "admin")
+    if not party and b["status"] == "open" and hidden_from(b, me):
+        return C.ok(gone=True, title="This job", status="open")
     if b["status"] != "open" and not party:
         return C.ok(gone=True, title=b["title"], status=b["status"])
     t = Catalog.task(b["task"]) or Catalog.TASK_BY_KEY["other"]
@@ -161,6 +196,7 @@ def get_bounty(bounty_id):
                 "task_name": t["name"], "tools": t["tools"], "posted_base": b["posted_base"] or b["base"],
                 "flags": list(b["flags"] or []) if r in ("poster", "admin") else [], "status": b["status"],
                 "updated": C.iso(b["updated"]), "helper": person(b["helper"], "helper") if b["helper"] is not None else None,
+                "first": _first_view(b, me, r), "on_behalf": (C.extra(b).get("on_behalf") or "") if r in ("poster", "helper") else "",
                 "cancel_reason": b["cancel_reason"] or "", "log": list(b["log"] or []) if party else []})
     if party:
         out.update({"exact": {"lat": b["lat"], "lng": b["lng"], "address": b["address"] or ""},
@@ -179,6 +215,8 @@ def get_bounty(bounty_id):
             out["checkin"] = dict(Work.col(b, "checkin") or {})
             out["deal_change"] = dict(Work.col(b, "deal_change") or {}) or None
             out["can_release"] = r == "poster" and Work.no_show_open(b)
+        out["shots"] = Shots.view(me, "bounty", b)
+        out["posted_by"] = C.extra(b).get("by_name") or ""
         if b["validated_at"] is not None or r == "helper":
             # The e-Transfer email: the helper's own, or the poster's once the work is validated. Never anyone else.
             out["payout"] = {"method": b["payout_method"] or "", "email": b["payout_email"] or ""}
@@ -192,7 +230,7 @@ def get_bounty(bounty_id):
         mine = app_tables.offers.get(bounty=b, helper=me)
         out["my_offer"] = _offer(mine, r) if mine is not None and mine["status"] != "withdrawn" else None
         out["can_help"] = Trust.can_help(me)
-    if r in ("poster", "helper") and (b[r + "_unread"] or 0):
+    if r in ("poster", "helper") and (b[r + "_unread"] or 0) and C.actor() is None:
         b[r + "_unread"] = 0
     return C.ok(bounty=out)
 
@@ -218,6 +256,7 @@ def _amounts(base, bonus, bar):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def post_bounty(data):
     me = C.require_user()
     if not isinstance(data, dict):
@@ -270,6 +309,9 @@ def post_bounty(data):
     photos, problem = Photos.claim(me, data.get("photo_keys") or [], 4)
     if problem:
         return C.fail(problem)
+    stop = Safety.stops(" ".join([title, details] + checklist))
+    if stop:
+        return dict(C.fail(stop[0]["say"]), stops=stop)
     title, hid1 = Trust.redact(title)
     details, hid2 = Trust.redact(details)
     flags = Trust.scan(" ".join([title, details, address] + checklist))
@@ -287,6 +329,13 @@ def post_bounty(data):
         created=now, updated=now, offer_count=0, poster_unread=0, helper_unread=0, log=[], is_demo=False)
     for p in photos:
         p["bounty"] = b
+    behalf = C.text(data.get("on_behalf"), 40)
+    if behalf:
+        C.set_extra(b, on_behalf=Trust.redact(behalf)[0], consent=C.iso(now))
+    if C.actor() is not None:
+        C.set_extra(b, by_name=C.public_name(C.actor()))
+    from . import Circle
+    Circle.offer_first(b, me, data.get("first_hours"), data.get("first_to"))
     log(b, "poster", "Posted for %s%s." % (C.money(base), (" + %s quality bonus at %d%%" % (C.money(bonus), bar)) if bonus else ""))
     if flags:
         log(b, "system", "Waiting for a moderator: " + "; ".join(flags) + ".")
@@ -295,6 +344,7 @@ def post_bounty(data):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def raise_bounty(bounty_id, base, bonus):
     """Sweeten the deal: raise the bounty or the bonus while it's still open."""
     me = C.require_user()
@@ -320,6 +370,7 @@ def raise_bounty(bounty_id, base, bonus):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def cancel_bounty(bounty_id, reason=""):
     me = C.require_user()
     b = C.row_by_id(app_tables.bounties, bounty_id)

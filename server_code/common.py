@@ -6,12 +6,16 @@ Rules every callable follows:
   - return JSON-friendly values only (dicts, lists, str, numbers, bools, None); dates via C.iso()
   - expected problems return C.fail("Message the user can read"); the page shows it
 """
+import contextlib
 import datetime as dt
+import functools
 import re
+import threading
 
 import anvil.server
 import anvil.users
 from anvil.tables import app_tables
+import anvil.tables as tables
 
 
 def now():
@@ -49,19 +53,41 @@ def text(value, limit=200, multiline=False):
     return s[:limit]
 
 
+_act = threading.local()
+
+
+@contextlib.contextmanager
+def acting_for(parent, child):
+    """A family helper (child) does something in the parent's name (Family.family_do). While this is on, me() is the
+    parent, the job's story says who acted, and nobody is an admin."""
+    before = getattr(_act, "who", None)
+    _act.who = (parent, child)
+    try:
+        yield
+    finally:
+        _act.who = before
+
+
+def actor():
+    """The family helper behind this call, or None when people act for themselves."""
+    who = getattr(_act, "who", None)
+    return who[1] if who else None
+
+
 def me():
-    return anvil.users.get_user()
+    who = getattr(_act, "who", None)
+    return who[0] if who else anvil.users.get_user()
 
 
 def require_user():
-    u = anvil.users.get_user()
+    u = me()
     if u is None:
         raise anvil.server.PermissionDenied("Please sign in first.")
     return u
 
 
 def is_admin(user):
-    return bool(user is not None and user["is_admin"])
+    return bool(user is not None and user["is_admin"] and actor() is None)
 
 
 def require_admin():
@@ -72,6 +98,7 @@ def require_admin():
 
 
 def name_of(user):
+    """For the person themselves and for admins. What other people see is public_name()."""
     if user is None:
         return "Someone"
     return user["display_name"] or (user["email"] or "Someone").split("@")[0].capitalize()
@@ -83,8 +110,50 @@ def row_by_id(table, row_id):
         return None
     try:
         return table.get_by_id(row_id)
+    except tables.TransactionConflict:
+        raise  # Anvil runs the whole save again; swallowing it would lose one of two simultaneous saves
     except Exception:
         return None
+
+
+NOT_READY = "This part isn't switched on yet. Please try again later."
+
+
+def feature(*names):
+    """@C.feature("seasons", "visits"): the tables a function needs. Until the site owner accepts the new database
+    schema in Anvil they don't exist, and the page gets a sentence instead of an error."""
+    def wrap(fn):
+        @functools.wraps(fn)
+        def inner(*args, **kwargs):
+            for n in names:
+                if getattr(app_tables, n, None) is None:
+                    return fail(NOT_READY)
+            return fn(*args, **kwargs)
+        return inner
+    return wrap
+
+
+def extra(b):
+    """A bounty's small extras (first offer to the circle, "on behalf of", which family helper posted it)."""
+    try:
+        return dict(b["extra"] or {})
+    except tables.TransactionConflict:
+        raise
+    except Exception:  # the column isn't there until the schema is accepted
+        return {}
+
+
+def set_extra(b, **changes):
+    x = extra(b)
+    x.update(changes)
+    try:
+        b["extra"] = {k: v for k, v in x.items() if v is not None}
+        return True
+    except tables.TransactionConflict:
+        raise
+    except Exception as e:
+        print("set_extra failed: %r" % (e,))
+        return False
 
 
 def rate_limited(key, limit, seconds):
@@ -99,13 +168,19 @@ def rate_limited(key, limit, seconds):
     return False
 
 
+def _setting(key):
+    """The first row for this key: two first visitors at the same second may both have added one."""
+    rows = list(app_tables.app_settings.search(key=key)[:1])
+    return rows[0] if rows else None
+
+
 def get_setting(key, default=None):
-    row = app_tables.app_settings.get(key=key)
+    row = _setting(key)
     return default if row is None else row["value"]
 
 
 def set_setting(key, value):
-    row = app_tables.app_settings.get(key=key)
+    row = _setting(key)
     if row is None:
         app_tables.app_settings.add_row(key=key, value=value)
     else:
@@ -125,10 +200,13 @@ def token(n=10):
 
 
 def public_name(user):
-    """First name + last initial ("Maya C."): what other people see. Full names stay private."""
-    full = name_of(user).split()
-    if not full:
+    """First name + last initial ("Maya C."): what other people see. Full names stay private, and a name is never
+    made out of an email address: someone who hasn't typed one is "A neighbour"."""
+    if user is None:
         return "Someone"
+    full = (user["display_name"] or "").split()
+    if not full or "@" in full[0]:
+        return "A neighbour"
     return full[0] if len(full) == 1 else "%s %s." % (full[0], full[-1][0].upper())
 
 

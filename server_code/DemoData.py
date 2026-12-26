@@ -11,6 +11,7 @@ import datetime as dt
 import random
 
 from anvil.tables import app_tables
+import anvil.tables as tables
 
 from . import common as C
 
@@ -166,6 +167,15 @@ def state():
 
 def ensure_loaded():
     if state() == "never":
+        try:
+            _first_load()
+        except tables.TransactionConflict:
+            pass  # another visitor's call is loading it right now
+
+
+@tables.in_transaction
+def _first_load():
+    if state() == "never":  # look again inside the transaction, so two first visitors don't load it twice
         load()
 
 
