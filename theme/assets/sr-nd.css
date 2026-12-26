@@ -146,3 +146,4 @@ html.ui-dark .srn-yard { --srn-snow: #c9d4e6; --srn-wall: #4d4637; --srn-line: #
 .jb-page .jb-sum { margin-top: 18px; }
 .ps-page .ps-cats { margin-top: 14px; }
 .bd-search > * > .anvil-button, .bd-search > .anvil-button { margin: 0; } .bd-search .anvil-button > button { height: 100%; margin: 0; }
+@media (max-width: 900px) { .bd-page .bd-count { margin-top: 12px; } }
