@@ -48,7 +48,7 @@ class Family(FamilyTemplate):
 
     def _make(self, side):
         from ...Dialogs.Ask import Ask
-        box: dict = {}
+        box = {}
 
         def run(val):
             box["r"] = anvil.server.call("family_invite", side, val.get("text") or "")
