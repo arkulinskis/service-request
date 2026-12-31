@@ -1146,6 +1146,12 @@ db_schema:
       client_hidden: false
       name: stats
       type: simpleObject
+    - admin_ui:
+        order: 24
+        width: 200
+      client_hidden: true
+      name: remembered_logins
+      type: simpleObject
     indexes: []
     server: full
     title: Users
